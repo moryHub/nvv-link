@@ -393,6 +393,69 @@
     <script>
       const canvas = document.getElementById('canvas')
       const ctx = canvas.getContext('2d', { alpha: false })
+      const cropLang = new URLSearchParams(location.search).get('lang') || 'zh-CN'
+      const isCropEn = cropLang === 'en-US'
+      const isCropTw = cropLang === 'zh-TW'
+      const pickCrop = (zh, en, tw) => (isCropEn ? en : (isCropTw ? tw : zh))
+      if (isCropEn || isCropTw) {
+        document.title = pickCrop('截图', 'Screenshot', '截圖')
+        const topTipEl = document.getElementById('topTip')
+        if (topTipEl) topTipEl.textContent = pickCrop(
+          '拖拽框选区域 · 方向键 1px 微调 · C 复制色值 · T 贴图 · Ctrl+C 复制 · Esc/右键取消',
+          'Drag to select · Arrows 1px nudge · C Copy color · T Pin · Ctrl+C Copy · Esc/Right-click Cancel',
+          '拖曳框選區域 · 方向鍵 1px 微調 · C 複製色值 · T 貼圖 · Ctrl+C 複製 · Esc/右鍵取消'
+        )
+        const loupeHintEl = document.querySelector('.loupe-hint')
+        if (loupeHintEl) loupeHintEl.textContent = pickCrop('C 复制色值 · Shift 切换格式', 'C Copy color · Shift Toggle format', 'C 複製色值 · Shift 切換格式')
+        const toolTitles = {
+          select: pickCrop('框选与移动 (V)', 'Select & Move (V)', '框選與移動 (V)'),
+          rect: pickCrop('矩形', 'Rectangle', '矩形'),
+          ellipse: pickCrop('椭圆', 'Ellipse', '橢圓'),
+          arrow: pickCrop('箭头', 'Arrow', '箭頭'),
+          pen: pickCrop('画笔', 'Pen', '畫筆'),
+          highlighter: pickCrop('荧光笔', 'Highlighter', '螢光筆'),
+          mosaic: pickCrop('马赛克', 'Mosaic', '馬賽克'),
+          number: pickCrop('序号标号', 'Numbered Step', '序號標號'),
+          text: pickCrop('文字', 'Text', '文字')
+        }
+        document.querySelectorAll('[data-tool]').forEach((el) => {
+          const k = el.getAttribute('data-tool')
+          if (toolTitles[k]) el.title = toolTitles[k]
+        })
+        const idMap = {
+          btnUndo: { title: pickCrop('撤销 (Ctrl+Z)', 'Undo (Ctrl+Z)', '復原 (Ctrl+Z)') },
+          btnRedo: { title: pickCrop('重做 (Ctrl+Y)', 'Redo (Ctrl+Y)', '重做 (Ctrl+Y)') },
+          btnPin: { title: pickCrop('贴图到桌面 (T)', 'Pin to Desktop (T)', '貼圖到桌面 (T)'), text: pickCrop('贴图', 'Pin', '貼圖') },
+          btnSave: { title: pickCrop('保存 PNG (Ctrl+S)', 'Save PNG (Ctrl+S)', '儲存 PNG (Ctrl+S)'), text: pickCrop('保存', 'Save', '儲存') },
+          btnCancel: { title: pickCrop('取消 (Esc)', 'Cancel (Esc)', '取消 (Esc)') },
+          btnConfirm: { title: pickCrop('完成并复制到剪贴板 (Enter)', 'Done & Copy (Enter)', '完成並複製到剪貼簿 (Enter)'), text: pickCrop('✓ 完成', '✓ Done', '✓ 完成') }
+        }
+        Object.entries(idMap).forEach(([id, cfg]) => {
+          const el = document.getElementById(id)
+          if (!el) return
+          if (cfg.title) el.title = cfg.title
+          if (cfg.text) el.textContent = cfg.text
+        })
+        const sizeTitles = { sm: pickCrop('细', 'Small', '細'), md: pickCrop('中', 'Medium', '中'), lg: pickCrop('粗', 'Large', '粗') }
+        document.querySelectorAll('[data-size]').forEach((el) => {
+          const k = el.getAttribute('data-size')
+          if (sizeTitles[k]) el.title = sizeTitles[k]
+        })
+        const colorTitles = {
+          '#FA5151': pickCrop('红', 'Red', '紅'),
+          '#FFC300': pickCrop('黄', 'Yellow', '黃'),
+          '#07C160': pickCrop('绿', 'Green', '綠'),
+          '#00A8FF': pickCrop('蓝', 'Blue', '藍'),
+          '#1F2329': pickCrop('黑', 'Black', '黑'),
+          '#FFFFFF': pickCrop('白', 'White', '白')
+        }
+        document.querySelectorAll('[data-color]').forEach((el) => {
+          const k = el.getAttribute('data-color')
+          if (colorTitles[k]) el.title = colorTitles[k]
+        })
+        const textInp = document.getElementById('textInput')
+        if (textInp) textInp.placeholder = pickCrop('输入文字...', 'Enter text...', '輸入文字...')
+      }
       const topTip = document.getElementById('topTip')
       const sizeBadge = document.getElementById('sizeBadge')
       const loupe = document.getElementById('loupe')
@@ -1319,7 +1382,7 @@
         if (key === 'c' && !mod && (!sel || mode === 'selecting' || mode === 'resizing')) {
           const text = colorFormatHex ? currentPixelColor.hex : currentPixelColor.rgb
           window.cropAPI.copyText(text)
-          showToast(`已复制色值 ${text}`)
+          showToast(pickCrop(`已复制色值 ${text}`, `Copied color ${text}`, `已複製色值 ${text}`))
           return
         }
 

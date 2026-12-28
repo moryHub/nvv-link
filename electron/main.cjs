@@ -109,6 +109,8 @@ const DEFAULT_DESKTOP_CONFIG = {
   bindInterface: '0.0.0.0',
   serverPort: 3001,
   autoAcceptFiles: true,
+  autoAcceptMaxMB: 50,
+  blockDangerousAutoAccept: true,
   autoSaveDir: '',
   chatStoreDir: '',
   ipmsg2425Enabled: true,
@@ -125,10 +127,15 @@ const DEFAULT_DESKTOP_CONFIG = {
   lastSeenWhatsNewVersion: '',
   lastUserProfile: null,
   autoDeleteInactiveFriends: false,
-  autoDeleteInactiveDays: 30
+  autoDeleteInactiveDays: 30,
+  language: 'zh-CN'
 }
 
 let desktopConfig = { ...DEFAULT_DESKTOP_CONFIG }
+
+const isEnLocale = () => desktopConfig.language === 'en-US'
+const isTwLocale = () => desktopConfig.language === 'zh-TW'
+const trMain = (zh, en, tw = zh) => (isEnLocale() ? en : (isTwLocale() ? tw : zh))
 
 function getConfigFilePath() {
   return path.join(app.getPath('userData'), 'desktop-config.json')
@@ -421,12 +428,19 @@ async function saveDesktopConfig(nextConfig) {
   }
 
   registerGlobalHotkeys()
+  if (remoteHostBarWindow && !remoteHostBarWindow.isDestroyed() && !remoteHostBarWindow.webContents.isLoading()) {
+    remoteHostBarState.language = desktopConfig.language || 'zh-CN'
+    remoteHostBarWindow.webContents.send('remote-host-bar:state', remoteHostBarState)
+  }
+  updateTrayAppearance()
   try {
     await lanP2p.updateConfig({
       bindInterface: desktopConfig.bindInterface,
       port: desktopConfig.serverPort,
       whitelistSubnets: desktopConfig.whitelistSubnets,
       autoAcceptFiles: desktopConfig.autoAcceptFiles,
+      autoAcceptMaxMB: desktopConfig.autoAcceptMaxMB,
+      blockDangerousAutoAccept: desktopConfig.blockDangerousAutoAccept,
       autoSaveDir: desktopConfig.autoSaveDir
     })
   } catch (err) {
@@ -438,6 +452,8 @@ async function saveDesktopConfig(nextConfig) {
       port: Number(desktopConfig.ipmsgPort) || 2425,
       whitelistSubnets: desktopConfig.whitelistSubnets,
       autoAcceptFiles: desktopConfig.autoAcceptFiles,
+      autoAcceptMaxMB: desktopConfig.autoAcceptMaxMB,
+      blockDangerousAutoAccept: desktopConfig.blockDangerousAutoAccept,
       autoSaveDir: desktopConfig.autoSaveDir
     })
   } catch (err) {
@@ -549,7 +565,10 @@ function showScreenCrackOverlay(text = '') {
   screenCrackWindow.setIgnoreMouseEvents(true, { forward: true })
   screenCrackWindow.setAlwaysOnTop(true, 'screen-saver')
   screenCrackWindow.loadFile(path.join(__dirname, 'screenCrack.html'), {
-    query: text ? { text } : {}
+    query: {
+      ...(text ? { text } : {}),
+      lang: desktopConfig.language || 'zh-CN'
+    }
   })
   setTimeout(() => {
     if (screenCrackWindow && !screenCrackWindow.isDestroyed()) {
@@ -652,7 +671,7 @@ function openStandaloneImageWindow(input) {
     minWidth: 420,
     minHeight: 320,
     useContentSize: true,
-    title: '图片',
+    title: trMain('图片', 'Image', '圖片'),
     backgroundColor: '#FFFFFF',
     icon: resolveIconPath(process.platform === 'win32' ? 'icon.ico' : '256x256.png') || getTrayImage(),
     webPreferences: {
@@ -662,7 +681,9 @@ function openStandaloneImageWindow(input) {
     }
   })
   imagePreviewWindow.setMenuBarVisibility(false)
-  imagePreviewWindow.loadFile(path.join(__dirname, 'imagePreview.html'))
+  imagePreviewWindow.loadFile(path.join(__dirname, 'imagePreview.html'), {
+    query: { lang: desktopConfig.language || 'zh-CN' }
+  })
   imagePreviewWindow.webContents.once('did-finish-load', () => {
     imagePreviewWindow?.webContents.send('image-window:init', payload)
   })
@@ -689,7 +710,7 @@ function openSupportWindow(tab = 'sponsor') {
     titleBarStyle: 'hidden',
     resizable: false,
     maximizable: false,
-    title: '开源与支持 - 内网Link',
+    title: trMain('开源与支持 - 内网Link', 'Open Source & Support - NVV-Link', '開源與支援 - 內網Link'),
     backgroundColor: '#FFFFFF',
     icon: resolveIconPath(process.platform === 'win32' ? 'icon.ico' : '256x256.png') || getTrayImage(),
     show: false,
@@ -748,7 +769,7 @@ function openChatFilesWindow() {
     titleBarStyle: 'hidden',
     resizable: true,
     maximizable: true,
-    title: '聊天文件 - 内网Link',
+    title: trMain('聊天文件 - 内网Link', 'Chat Files - NVV-Link', '聊天檔案 - 內網Link'),
     backgroundColor: '#FFFFFF',
     icon: resolveIconPath(process.platform === 'win32' ? 'icon.ico' : '256x256.png') || getTrayImage(),
     show: false,
@@ -797,7 +818,7 @@ function openChatPopoutWindow(payload = {}) {
   if (payload.initState) {
     popoutInitStates.set(sessionId, payload.initState)
   }
-  const title = String(payload?.title || '聊天窗口').trim()
+  const title = String(payload?.title || trMain('聊天窗口', 'Chat', '聊天視窗')).trim()
   const existing = chatPopoutWindows.get(sessionId)
   if (existing && !existing.isDestroyed()) {
     if (existing.isMinimized()) existing.restore()
@@ -896,7 +917,7 @@ function openUpdateWindow(info = null) {
     titleBarStyle: 'hidden',
     resizable: true,
     maximizable: false,
-    title: '发现新版本 - 内网Link',
+    title: trMain('发现新版本 - 内网Link', 'Update Available - NVV-Link', '發現新版本 - 內網Link'),
     backgroundColor: '#FFFFFF',
     icon: resolveIconPath(process.platform === 'win32' ? 'icon.ico' : '256x256.png') || getTrayImage(),
     show: false,
@@ -1029,7 +1050,7 @@ function openSettingsWindow({ tab = 'system', initState = null } = {}) {
     titleBarStyle: 'hidden',
     resizable: true,
     maximizable: false,
-    title: '设置 - 内网Link',
+    title: trMain('设置 - 内网Link', 'Settings - NVV-Link', '設定 - 內網Link'),
     backgroundColor: '#FFFFFF',
     icon: resolveIconPath(process.platform === 'win32' ? 'icon.ico' : '256x256.png') || getTrayImage(),
     show: false,
@@ -1138,7 +1159,9 @@ function createPinWindow(payload = {}) {
   })
   pinWindows.add(win)
   win.setAlwaysOnTop(true, 'screen-saver')
-  win.loadFile(path.join(__dirname, 'screenshotPin.html'))
+  win.loadFile(path.join(__dirname, 'screenshotPin.html'), {
+    query: { lang: desktopConfig.language || 'zh-CN' }
+  })
   win.webContents.once('did-finish-load', () => {
     if (win.isDestroyed()) return
     win.setBounds({ x: Math.round(x), y: Math.round(y), width: w, height: h })
@@ -1234,7 +1257,9 @@ async function captureAndSendScreenshot({ hideWindow = false } = {}) {
         restoreMainWindowIfHiddenByCrop()
       }
     })
-    cropWindow.loadFile(path.join(__dirname, 'screenshotCrop.html'))
+    cropWindow.loadFile(path.join(__dirname, 'screenshotCrop.html'), {
+      query: { lang: desktopConfig.language || 'zh-CN' }
+    })
 
     const [sources] = await Promise.all([
       desktopCapturer.getSources({
@@ -1349,9 +1374,9 @@ ipcMain.handle('screenshot:crop-save', async (_event, croppedDataUrl) => {
     const pad = (n) => String(n).padStart(2, '0')
     const defaultName = `NVVLink截图_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.png`
     const result = await dialog.showSaveDialog({
-      title: '保存截图',
+      title: trMain('保存截图', 'Save Screenshot', '儲存截圖'),
       defaultPath: path.join(app.getPath('pictures') || app.getPath('desktop'), defaultName),
-      filters: [{ name: 'PNG 图片', extensions: ['png'] }]
+      filters: [{ name: trMain('PNG 图片', 'PNG Image', 'PNG 圖片'), extensions: ['png'] }]
     })
     restoreMainWindowIfHiddenByCrop()
     if (result.canceled || !result.filePath) {
@@ -1420,14 +1445,16 @@ ipcMain.handle('pin:context-menu', (event, state = {}) => {
       resolve(val)
     }
     const menu = Menu.buildFromTemplate([
-      { label: '复制图片 (Ctrl+C)', click: () => finish('copy') },
-      { label: '还原 1:1 大小 (0)', click: () => finish('reset') },
+      { label: trMain('复制图片 (Ctrl+C)', 'Copy Image (Ctrl+C)', '複製圖片 (Ctrl+C)'), click: () => finish('copy') },
+      { label: trMain('还原 1:1 大小 (0)', 'Reset 1:1 (0)', '還原 1:1 大小 (0)'), click: () => finish('reset') },
       {
-        label: state.translucent ? '恢复不透明' : '半透明显示 (55%)',
+        label: state.translucent
+          ? trMain('恢复不透明', 'Opaque (100%)', '恢復不透明')
+          : trMain('半透明显示 (55%)', 'Translucent (55%)', '半透明顯示 (55%)'),
         click: () => finish('alpha')
       },
       { type: 'separator' },
-      { label: '关闭贴图 (Esc)', click: () => finish('close') }
+      { label: trMain('关闭贴图 (Esc)', 'Close Pin (Esc)', '關閉貼圖 (Esc)'), click: () => finish('close') }
     ])
     menu.popup({
       window: win,
@@ -1545,6 +1572,17 @@ function createWindow() {
     }
     return { action: 'deny' }
   })
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    const isAllowedLocal =
+      url.startsWith('file://') ||
+      (isDev && /^http:\/\/(localhost|127\.0\.0\.1):5173(\/|$)/i.test(url))
+    if (!isAllowedLocal) {
+      event.preventDefault()
+      if (/^https?:\/\//i.test(url)) {
+        shell.openExternal(url).catch(() => {})
+      }
+    }
+  })
   mainWindow.webContents.on('did-fail-load', (_event, code, desc, url, isMainFrame) => {
     logStartup(`[Main] did-fail-load: ${code} ${desc} (${url})`)
     if (isMainFrame && code !== -3) {
@@ -1588,7 +1626,8 @@ function buildTrayContextMenu() {
   const template = []
   if (unreadItems.length > 0) {
     for (const item of unreadItems.slice(0, 5)) {
-      const labelText = `${item.title} (${item.count}条): ${String(item.preview || '').slice(0, 18)}`
+      const countUnit = trMain(`${item.count}条`, `${item.count}`, `${item.count}則`)
+      const labelText = `${item.title} (${countUnit}): ${String(item.preview || '').slice(0, 18)}`
       template.push({
         label: labelText,
         click: () => {
@@ -1601,10 +1640,10 @@ function buildTrayContextMenu() {
     }
     template.push({ type: 'separator' })
   }
-  template.push({ label: '打开 内网Link', click: () => openTrayTarget() })
+  template.push({ label: trMain('打开 内网Link', 'Open NVV-Link', '開啟 內網Link'), click: () => openTrayTarget() })
   template.push({ type: 'separator' })
   template.push({
-    label: '退出 内网Link',
+    label: trMain('退出 内网Link', 'Quit NVV-Link', '退出 內網Link'),
     click: () => {
       isQuitting = true
       app.quit()
@@ -1615,7 +1654,7 @@ function buildTrayContextMenu() {
 
 function updateTrayAppearance() {
   if (!tray || tray.isDestroyed()) return
-  const sig = JSON.stringify({ unreadTotal, unreadItems })
+  const sig = JSON.stringify({ unreadTotal, unreadItems, lang: desktopConfig.language || 'zh-CN' })
   if (sig === lastTraySignature) return
   lastTraySignature = sig
 
@@ -1624,7 +1663,7 @@ function updateTrayAppearance() {
       // Suppress plain OS tooltip on Windows when custom rich popup is available
       tray.setToolTip('')
     } else {
-      const lines = [`内网Link (${unreadTotal} 条未读消息)`]
+      const lines = [trMain(`内网Link (${unreadTotal} 条未读消息)`, `NVV-Link (${unreadTotal} unread)`, `內網Link (${unreadTotal} 則未讀訊息)`)]
       for (const item of unreadItems.slice(0, 4)) {
         lines.push(`${item.title} (${item.count}): ${String(item.preview || '').slice(0, 24)}`)
       }
@@ -1633,11 +1672,12 @@ function updateTrayAppearance() {
     if (trayPopupWindow && !trayPopupWindow.isDestroyed() && trayPopupWindow.isVisible()) {
       trayPopupWindow.webContents.send('tray-popup:data', {
         total: unreadTotal,
-        items: unreadItems.slice(0, 5)
+        items: unreadItems.slice(0, 5),
+        lang: desktopConfig.language || 'zh-CN'
       })
     }
   } else {
-    tray.setToolTip('内网Link (nvv-link)')
+    tray.setToolTip(trMain('内网Link (nvv-link)', 'NVV-Link', '內網Link (nvv-link)'))
     hideTrayPopup()
   }
   tray.setContextMenu(buildTrayContextMenu())
@@ -1692,7 +1732,9 @@ function ensureTrayPopupWindow() {
       sandbox: true
     }
   })
-  trayPopupWindow.loadFile(path.join(__dirname, 'trayPopup.html'))
+  trayPopupWindow.loadFile(path.join(__dirname, 'trayPopup.html'), {
+    query: { lang: desktopConfig.language || 'zh-CN' }
+  })
   trayPopupWindow.on('closed', () => {
     stopTrayPopupWatch()
     trayPopupWindow = null
@@ -1736,7 +1778,8 @@ function showTrayPopup(anchorBounds) {
     if (!win.isDestroyed()) {
       win.webContents.send('tray-popup:data', {
         total: unreadTotal,
-        items: visibleItems
+        items: visibleItems,
+        lang: desktopConfig.language || 'zh-CN'
       })
     }
   }
@@ -2020,6 +2063,11 @@ if (!gotLock) {
       logStartup(`[Tray] createTray warning: ${err.message}`)
     }
     registerGlobalHotkeys()
+  if (remoteHostBarWindow && !remoteHostBarWindow.isDestroyed() && !remoteHostBarWindow.webContents.isLoading()) {
+    remoteHostBarState.language = desktopConfig.language || 'zh-CN'
+    remoteHostBarWindow.webContents.send('remote-host-bar:state', remoteHostBarState)
+  }
+  updateTrayAppearance()
 
     const currentAppVer = app.getVersion()
     if (desktopConfig.lastSeenWhatsNewVersion !== currentAppVer) {
@@ -2043,6 +2091,8 @@ if (!gotLock) {
           port: desktopConfig.serverPort,
           whitelistSubnets: desktopConfig.whitelistSubnets,
           autoAcceptFiles: desktopConfig.autoAcceptFiles,
+          autoAcceptMaxMB: desktopConfig.autoAcceptMaxMB,
+          blockDangerousAutoAccept: desktopConfig.blockDangerousAutoAccept,
           autoSaveDir: desktopConfig.autoSaveDir,
           groupFilesIndexPath: path.join(app.getPath('userData'), 'group-files.json')
         },
@@ -2064,6 +2114,8 @@ if (!gotLock) {
           port: Number(desktopConfig.ipmsgPort) || 2425,
           whitelistSubnets: desktopConfig.whitelistSubnets,
           autoAcceptFiles: desktopConfig.autoAcceptFiles,
+          autoAcceptMaxMB: desktopConfig.autoAcceptMaxMB,
+          blockDangerousAutoAccept: desktopConfig.blockDangerousAutoAccept,
           autoSaveDir: desktopConfig.autoSaveDir,
           groupFilesIndexPath: path.join(app.getPath('userData'), 'group-files.json')
         },
@@ -2271,7 +2323,7 @@ ipcMain.on('tray:set-unread', (_event, payload) => {
 ipcMain.on('notify:show', (_event, payload) => {
   if (!desktopConfig.enableNotifications || !Notification.isSupported()) return
   const notification = new Notification({
-    title: payload?.title || '新内网消息',
+    title: payload?.title || trMain('新内网消息', 'New LAN Message', '新內網訊息'),
     body: payload?.body || '',
     icon: resolveIconPath('256x256.png')
   })
@@ -2450,7 +2502,7 @@ function collectFilesInFolder(folderPath, maxFiles = MAX_FOLDER_FILES) {
 
 ipcMain.handle('desktop:select-folder', async () => {
   const res = await dialog.showOpenDialog(mainWindow || undefined, {
-    title: '选择要发送的文件夹',
+    title: trMain('选择要发送的文件夹', 'Select Folder to Send', '選擇要傳送的資料夾'),
     properties: ['openDirectory']
   })
   if (res.canceled || !res.filePaths?.length) {
@@ -2547,7 +2599,7 @@ ipcMain.handle('desktop:capture-screen', (event, opts) => {
 })
 ipcMain.handle('desktop:select-save-dir', async () => {
   const res = await dialog.showOpenDialog(mainWindow || undefined, {
-    title: '选择文件自动保存目录',
+    title: trMain('选择文件自动保存目录', 'Select Auto-Save Directory', '選擇檔案自動儲存目錄'),
     defaultPath: desktopConfig.autoSaveDir || getDefaultSaveDir(),
     properties: ['openDirectory', 'createDirectory']
   })
@@ -2558,7 +2610,7 @@ ipcMain.handle('desktop:select-save-dir', async () => {
 })
 ipcMain.handle('desktop:select-chat-store-dir', async () => {
   const res = await dialog.showOpenDialog(mainWindow || undefined, {
-    title: '选择聊天记录持久化目录',
+    title: trMain('选择聊天记录持久化目录', 'Select Chat History Directory', '選擇聊天記錄持久化目錄'),
     defaultPath: getChatStoreDir(),
     properties: ['openDirectory', 'createDirectory']
   })
@@ -2570,7 +2622,7 @@ ipcMain.handle('desktop:select-chat-store-dir', async () => {
 ipcMain.handle('desktop:save-file-as', async (_event, { sourcePath = '', fileName = 'file.bin', dataUrl = '' } = {}) => {
   const cleanName = path.basename(String(fileName || 'file.bin')).replace(/[\\/:*?"<>|]/g, '_') || 'file.bin'
   const res = await dialog.showSaveDialog(mainWindow || undefined, {
-    title: '文件另存为',
+    title: trMain('文件另存为', 'Save File As', '檔案另存為'),
     defaultPath: path.join(desktopConfig.autoSaveDir || getDefaultSaveDir(), cleanName)
   })
   if (res.canceled || !res.filePath) {
@@ -2673,9 +2725,9 @@ ipcMain.handle('image-preview:save-as', async (_event, item = {}) => {
   const cleanName =
     path.basename(String(item.fileName || `image-${Date.now()}.png`)).replace(/[\\/:*?"<>|]/g, '_') || 'image.png'
   const res = await dialog.showSaveDialog(imagePreviewWindow || undefined, {
-    title: '另存为',
+    title: trMain('另存为', 'Save As', '另存為'),
     defaultPath: path.join(desktopConfig.autoSaveDir || getDefaultSaveDir(), cleanName),
-    filters: [{ name: '图片文件', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }]
+    filters: [{ name: trMain('图片文件', 'Image Files', '圖片檔案'), extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }]
   })
   if (res.canceled || !res.filePath) return { canceled: true }
   try {
@@ -2723,12 +2775,12 @@ ipcMain.handle('image-preview:context-menu', (event, item = {}) => {
       resolve(val)
     }
     const menu = Menu.buildFromTemplate([
-      { label: '复制', click: () => finish('copy') },
-      { label: '转发', click: () => finish('forward') },
-      { label: '添加表情', click: () => finish('sticker') },
+      { label: trMain('复制', 'Copy', '複製'), click: () => finish('copy') },
+      { label: trMain('转发', 'Forward', '轉發'), click: () => finish('forward') },
+      { label: trMain('添加表情', 'Add Sticker', '新增貼圖'), click: () => finish('sticker') },
       { type: 'separator' },
-      { label: '另存为...', click: () => finish('save') },
-      { label: '打开文件路径', enabled: hasLocal, click: () => finish('folder') }
+      { label: trMain('另存为...', 'Save As...', '另存為...'), click: () => finish('save') },
+      { label: trMain('打开文件路径', 'Open File Location', '開啟檔案路徑'), enabled: hasLocal, click: () => finish('folder') }
     ])
     menu.popup({
       window: win,
@@ -2845,7 +2897,7 @@ ipcMain.handle('tools:open-plugins-dir', async () => {
 
 ipcMain.handle('tools:import-plugin', async () => {
   const res = await dialog.showOpenDialog(mainWindow || undefined, {
-    title: '选择效率工具插件目录（需包含 manifest.json）',
+    title: trMain('选择效率工具插件目录（需包含 manifest.json）', 'Select Plugin Folder (containing manifest.json)', '選擇效率工具外掛目錄（需包含 manifest.json）'),
     properties: ['openDirectory']
   })
   if (res.canceled || !res.filePaths || res.filePaths.length === 0) {
@@ -2931,7 +2983,8 @@ function showRemoteHostBar(payload = {}) {
     peerName: String(payload.peerName || '同事'),
     allowControl: Boolean(payload.allowControl),
     expanded: false,
-    pinned: false
+    pinned: false,
+    language: desktopConfig.language || 'zh-CN'
   }
   registerRemoteHostHotkeys()
   if (!remoteHostBarWindow || remoteHostBarWindow.isDestroyed()) {
@@ -3015,7 +3068,8 @@ ipcMain.on('remote:update-host-bar', (_event, payload) => {
   remoteHostBarState = {
     ...remoteHostBarState,
     peerName: payload?.peerName !== undefined ? String(payload.peerName) : remoteHostBarState.peerName,
-    allowControl: payload?.allowControl !== undefined ? Boolean(payload.allowControl) : remoteHostBarState.allowControl
+    allowControl: payload?.allowControl !== undefined ? Boolean(payload.allowControl) : remoteHostBarState.allowControl,
+    language: desktopConfig.language || 'zh-CN'
   }
   if (!remoteHostBarWindow.webContents.isLoading()) {
     remoteHostBarWindow.webContents.send('remote-host-bar:state', remoteHostBarState)
@@ -3101,9 +3155,9 @@ ipcMain.handle('logs:export', async (_event, payload = {}) => {
     const defaultName = `nvv-link-logs-${rangeTag}.zip`
     const ownerWin = (settingsWindow && !settingsWindow.isDestroyed() ? settingsWindow : mainWindow) || undefined
     const res = await dialog.showSaveDialog(ownerWin, {
-      title: '导出运行日志',
+      title: trMain('导出运行日志', 'Export Logs', '匯出執行日誌'),
       defaultPath: path.join(app.getPath('downloads'), defaultName),
-      filters: [{ name: 'ZIP 压缩包', extensions: ['zip'] }]
+      filters: [{ name: trMain('ZIP 压缩包', 'ZIP Archive', 'ZIP 壓縮檔'), extensions: ['zip'] }]
     })
     if (res.canceled || !res.filePath) {
       return { ok: false, canceled: true }
@@ -3230,6 +3284,13 @@ ipcMain.handle('lan:unregister-group-file', (_event, fileId) => {
 ipcMain.handle('lan:download-group-file', (_event, payload) => {
   return lanP2p.downloadGroupFile(payload || {})
 })
+ipcMain.handle('lan:download-pending-file', (_event, payload) => {
+  const p = payload || {}
+  if (p.ipmsgOffer) {
+    return ipmsgCompat.downloadOfferedFile(p.ipmsgOffer)
+  }
+  return lanP2p.downloadDeferredFile(p)
+})
 
 function runExecFile(bin, args = []) {
   return new Promise((resolve) => {
@@ -3308,6 +3369,8 @@ ipcMain.handle('compat:force-recover', async (_event, port) => {
       port: targetPort,
       whitelistSubnets: desktopConfig.whitelistSubnets,
       autoAcceptFiles: desktopConfig.autoAcceptFiles,
+      autoAcceptMaxMB: desktopConfig.autoAcceptMaxMB,
+      blockDangerousAutoAccept: desktopConfig.blockDangerousAutoAccept,
       autoSaveDir: desktopConfig.autoSaveDir
     }
   })
@@ -3373,10 +3436,14 @@ async function inspectFirewallStatus(p2pPort, discoveryPort, compatPort) {
       active: firewallActive,
       summary:
         firewallActive === true
-          ? `Windows 防火墙已开启（匹配到 ${allowRuleCount} 条放行规则${blockRuleCount ? `，${blockRuleCount} 条拦截规则` : ''}）`
+          ? trMain(
+              `Windows 防火墙已开启（匹配到 ${allowRuleCount} 条放行规则${blockRuleCount ? `，${blockRuleCount} 条拦截规则` : ''}）`,
+              `Windows Firewall active (${allowRuleCount} allow rule(s)${blockRuleCount ? `, ${blockRuleCount} block rule(s)` : ''})`,
+              `Windows 防火牆已開啟（符合 ${allowRuleCount} 條放行規則${blockRuleCount ? `，${blockRuleCount} 條攔截規則` : ''}）`
+            )
           : firewallActive === false
-            ? 'Windows 防火墙已关闭'
-            : '未能读取 Windows 防火墙状态',
+            ? trMain('Windows 防火墙已关闭', 'Windows Firewall is off', 'Windows 防火牆已關閉')
+            : trMain('未能读取 Windows 防火墙状态', 'Unable to read Windows Firewall status', '未能讀取 Windows 防火牆狀態'),
       rules: relevantRules.slice(0, 8),
       commands: [
         `netsh advfirewall firewall add rule name="NVV-Link P2P TCP ${p2pPort}" dir=in action=allow protocol=TCP localport=${p2pPort}`,
@@ -3391,16 +3458,16 @@ async function inspectFirewallStatus(p2pPort, discoveryPort, compatPort) {
   const ufwOut = ufwRes.stdout.trim()
   const fwOut = fwRes.stdout.trim()
   let active = null
-  let summary = '未检测到活跃的系统防火墙（或需要管理员权限查看）'
+  let summary = trMain('未检测到活跃的系统防火墙（或需要管理员权限查看）', 'No active firewall detected (or admin privileges required)', '未偵測到作用中的系統防火牆（或需要管理員權限檢視）')
   if (/Status:\s*active/i.test(ufwOut)) {
     active = true
-    summary = '检测到 ufw 防火墙已开启'
+    summary = trMain('检测到 ufw 防火墙已开启', 'ufw firewall is active', '偵測到 ufw 防火牆已開啟')
   } else if (/running/i.test(fwOut)) {
     active = true
-    summary = '检测到 firewalld 防火墙已开启'
+    summary = trMain('检测到 firewalld 防火墙已开启', 'firewalld firewall is active', '偵測到 firewalld 防火牆已開啟')
   } else if (/Status:\s*inactive/i.test(ufwOut)) {
     active = false
-    summary = 'ufw 防火墙未开启'
+    summary = trMain('ufw 防火墙未开启', 'ufw firewall is inactive', 'ufw 防火牆未開啟')
   }
   return {
     platform: process.platform,

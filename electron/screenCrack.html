@@ -148,8 +148,13 @@
     <script>
       const params = new URLSearchParams(location.search)
       const label = params.get('text')
+      const lang = params.get('lang')
       if (label) {
         document.getElementById('badge').textContent = '💥 ' + label
+      } else if (lang === 'en-US') {
+        document.getElementById('badge').textContent = '💥 Someone nudged your screen!'
+      } else if (lang === 'zh-TW') {
+        document.getElementById('badge').textContent = '💥 有人拍了拍你的螢幕！'
       }
 
       const canvas = document.getElementById('c')

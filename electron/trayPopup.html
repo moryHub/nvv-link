@@ -143,17 +143,36 @@
       const headerTitle = document.getElementById('headerTitle')
       const listEl = document.getElementById('list')
       const ignoreBtn = document.getElementById('ignoreBtn')
+      let lang = new URLSearchParams(location.search).get('lang') || 'zh-CN'
+
+      function applyStaticLang() {
+        const isEn = lang === 'en-US'
+        const isTw = lang === 'zh-TW'
+        document.title = isEn ? 'New Messages' : (isTw ? '新訊息預覽' : '新消息预览')
+        ignoreBtn.textContent = isEn ? 'Dismiss All' : (isTw ? '忽略全部' : '忽略全部')
+      }
+      applyStaticLang()
 
       function getInitials(name, isGroup) {
-        const clean = String(name || '同').trim()
-        if (isGroup) return '群'
-        return clean.length >= 2 ? clean.slice(-2) : clean
+        const isEn = lang === 'en-US'
+        const clean = String(name || (isEn ? 'U' : '同')).trim()
+        if (isGroup) return isEn ? 'G' : '群'
+        return isEn ? clean.slice(0, 2).toUpperCase() : (clean.length >= 2 ? clean.slice(-2) : clean)
       }
 
       function render(payload) {
+        if (payload?.lang) {
+          lang = payload.lang
+          applyStaticLang()
+        }
+        const isEn = lang === 'en-US'
+        const isTw = lang === 'zh-TW'
         const total = Number(payload?.total) || 0
         const items = Array.isArray(payload?.items) ? payload.items : []
-        headerTitle.textContent = total > 0 ? `新消息 (${total > 99 ? '99+' : total})` : '新消息'
+        const badgeNum = total > 99 ? '99+' : total
+        headerTitle.textContent = isEn
+          ? (total > 0 ? `New Messages (${badgeNum})` : 'New Messages')
+          : (isTw ? (total > 0 ? `新訊息 (${badgeNum})` : '新訊息') : (total > 0 ? `新消息 (${badgeNum})` : '新消息'))
         listEl.innerHTML = ''
 
         for (const item of items) {
@@ -179,10 +198,10 @@
           meta.className = 'meta'
           const nameEl = document.createElement('div')
           nameEl.className = 'name'
-          nameEl.textContent = item.title || '新消息'
+          nameEl.textContent = item.title || (isEn ? 'New Message' : (isTw ? '新訊息' : '新消息'))
           const prevEl = document.createElement('div')
           prevEl.className = 'preview'
-          prevEl.textContent = item.preview || '发来一条新消息'
+          prevEl.textContent = item.preview || (isEn ? 'Sent a new message' : (isTw ? '傳來一則新訊息' : '发来一条新消息'))
           meta.appendChild(nameEl)
           meta.appendChild(prevEl)
 

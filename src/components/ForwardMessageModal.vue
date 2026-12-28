@@ -4,11 +4,11 @@
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
     @click.self="closeModal"
   >
-    <div class="w-full max-w-[440px] rounded-lg border border-[#E5E6EB] bg-white shadow-2xl overflow-hidden">
+    <div class="w-full max-w-[440px] rounded-[10px] border border-[#E5E6EB] bg-white shadow-2xl overflow-hidden">
       <!-- Header -->
-      <div class="flex items-center justify-between border-b border-[#E5E6EB] px-5 py-3.5">
+      <div class="flex items-center justify-between border-b border-[#F2F3F5] px-5 py-3.5">
         <h3 class="text-[15px] font-semibold text-[#1F2329]">
-          {{ isMulti ? (localForwardMode === 'merged' ? '合并转发' : '逐条转发') : '转发消息' }}
+          {{ isMulti ? (localForwardMode === 'merged' ? $t('合并转发') : $t('逐条转发')) : $t('转发消息') }}
         </h3>
         <button
           type="button"
@@ -20,12 +20,12 @@
       </div>
 
       <!-- Body -->
-      <div class="p-5 space-y-3.5">
+      <div class="space-y-3">
         <!-- Message Preview & Mode Toggle (when multi-select) -->
-        <div class="rounded-[4px] border border-[#E5E6EB] bg-[#F7F8FA] px-3 py-2 text-[12px] text-[#5C6B7F] space-y-2">
+        <div class="border-b border-[#F2F3F5] bg-[#FAFBFD] px-5 py-2.5 text-[12px] text-[#5C6B7F] space-y-2">
           <div v-if="isMulti" class="flex items-center justify-between gap-2">
             <span class="text-[11px] text-[#8F959E]">
-              已选 {{ forwardMsgs.length }} 条消息
+              {{ $t('已选 {n} 条消息', { n: forwardMsgs.length }) }}
             </span>
             <div class="inline-flex rounded border border-[#E5E6EB] bg-white p-0.5 text-[11px]">
               <button
@@ -34,7 +34,7 @@
                 :class="localForwardMode === 'individual' ? 'bg-[#2F7CF6] text-white' : 'text-[#5C6B7F] hover:text-[#1F2329]'"
                 @click="localForwardMode = 'individual'"
               >
-                逐条转发
+                {{ $t('逐条转发') }}
               </button>
               <button
                 type="button"
@@ -42,21 +42,21 @@
                 :class="localForwardMode === 'merged' ? 'bg-[#2F7CF6] text-white' : 'text-[#5C6B7F] hover:text-[#1F2329]'"
                 @click="localForwardMode = 'merged'"
               >
-                合并转发
+                {{ $t('合并转发') }}
               </button>
             </div>
           </div>
           <div v-if="isMulti" class="truncate text-[#1F2329] font-medium">
-            {{ localForwardMode === 'merged' ? `[聊天记录] ${mergedTitle}` : `将逐条发送 ${forwardMsgs.length} 条消息` }}
+            {{ localForwardMode === 'merged' ? `${$t('[聊天记录]')} ${mergedTitle}` : $t('将逐条发送 {n} 条消息', { n: forwardMsgs.length }) }}
           </div>
           <template v-else-if="singleMsg">
-            <div class="mb-0.5 text-[11px] text-[#8F959E]">转发内容：</div>
+            <div class="mb-0.5 text-[11px] text-[#8F959E]">{{ $t('转发内容：') }}</div>
             <div v-if="singleMsg.msgType === 'image'" class="flex items-center gap-2">
               <img
                 :src="singleMsg.content"
                 class="h-10 w-14 rounded border border-[#E5E6EB] object-cover"
               />
-              <span>[图片]</span>
+              <span>{{ $t('[图片]') }}</span>
             </div>
             <div v-else-if="singleMsg.msgType === 'mixed'" class="flex items-center gap-2">
               <img
@@ -65,14 +65,14 @@
                 class="h-10 w-14 rounded border border-[#E5E6EB] object-cover shrink-0"
               />
               <span class="truncate text-[#1F2329]">
-                [{{ singleMsg.images?.length || 0 }}张图片] {{ singleMsg.content || '' }}
+                {{ $t('[{n}张图片]', { n: singleMsg.images?.length || 0 }) }} {{ singleMsg.content || '' }}
               </span>
             </div>
             <div v-else-if="singleMsg.msgType === 'forward'" class="truncate text-[#1F2329]">
-              [聊天记录] {{ singleMsg.forwardTitle || singleMsg.content || '' }}
+              {{ $t('[聊天记录]') }} {{ singleMsg.forwardTitle || singleMsg.content || '' }}
             </div>
             <div v-else-if="singleMsg.msgType === 'file'" class="truncate text-[#1F2329]">
-              [文件] {{ singleMsg.fileName || '未命名文件' }}
+              {{ $t('[文件]') }} {{ singleMsg.fileName || $t('未命名文件') }}
             </div>
             <div v-else class="line-clamp-2 text-[#1F2329] break-words">
               {{ singleMsg.content }}
@@ -81,13 +81,14 @@
         </div>
 
         <!-- Search -->
+        <div class="px-5 space-y-3">
         <div class="relative">
           <Search class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8F959E]" />
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="全局搜索群聊或通讯录联系人"
-            class="w-full rounded-[4px] border border-[#E5E6EB] bg-[#F7F8FA] py-1.5 pl-8 pr-7 text-[12.5px] text-[#1F2329] placeholder-[#8F959E] focus:border-[#2F7CF6] focus:bg-white focus:outline-none"
+            :placeholder="$t('全局搜索群聊或通讯录联系人')"
+            class="w-full rounded-[6px] border border-transparent bg-[#F5F6F7] py-1.5 pl-8 pr-7 text-[12.5px] text-[#1F2329] placeholder-[#8F959E] focus:border-[#2F7CF6] focus:bg-white focus:outline-none"
           />
           <button
             v-if="searchQuery"
@@ -100,14 +101,14 @@
         </div>
 
         <!-- Source Tab Switcher (hidden during global search) -->
-        <div v-if="!searchQuery.trim()" class="flex items-center gap-1 rounded-[5px] bg-[#F7F8FA] p-1 border border-[#E5E6EB]">
+        <div v-if="!searchQuery.trim()" class="flex items-center gap-1 rounded-[6px] bg-[#F2F3F5] p-0.5">
           <button
             type="button"
             class="flex-1 rounded-[4px] py-1 text-[12px] font-medium transition"
             :class="listTab === 'recent' ? 'bg-white text-[#2F7CF6] shadow-sm' : 'text-[#5C6B7F] hover:text-[#1F2329]'"
             @click="listTab = 'recent'"
           >
-            最近聊天
+            {{ $t('最近聊天') }}
           </button>
           <button
             type="button"
@@ -115,20 +116,20 @@
             :class="listTab === 'contacts' ? 'bg-white text-[#2F7CF6] shadow-sm' : 'text-[#5C6B7F] hover:text-[#1F2329]'"
             @click="listTab = 'contacts'"
           >
-            通讯录
+            {{ $t('通讯录') }}
           </button>
         </div>
         <div v-else class="text-[11px] text-[#8F959E]">
-          全局通讯录及群聊检索结果：
+          {{ $t('全局通讯录及群聊检索结果：') }}
         </div>
 
         <!-- Target List -->
-        <div class="max-h-64 overflow-y-auto divide-y divide-[#F5F6F7] border border-[#E5E6EB] rounded-[4px]">
+        <div class="max-h-64 overflow-y-auto divide-y divide-[#F2F3F5] pb-2">
           <div
             v-if="targetItems.length === 0"
             class="py-8 text-center text-[12px] text-[#8F959E]"
           >
-            暂无匹配的可转发会话或联系人
+            {{ $t('暂无匹配的可转发会话或联系人') }}
           </div>
 
           <label
@@ -156,23 +157,24 @@
                   v-if="item.isGroup"
                   class="shrink-0 rounded bg-[#EEF5FF] px-1.5 py-0.5 text-[10px] text-[#2F7CF6]"
                 >
-                  群聊
+                  {{ $t('群聊') }}
                 </span>
               </div>
               <div class="truncate text-[11px] text-[#8F959E]">{{ item.subtitle }}</div>
             </div>
           </label>
         </div>
+        </div>
       </div>
 
       <!-- Footer -->
-      <div class="flex items-center justify-end gap-2.5 border-t border-[#E5E6EB] bg-[#F7F8FA] px-5 py-3">
+      <div class="flex items-center justify-end gap-2.5 border-t border-[#F2F3F5] bg-[#FAFBFD] px-5 py-3">
         <button
           type="button"
           class="rounded-[4px] border border-[#E5E6EB] bg-white px-4 py-1.5 text-[13px] text-[#646A73] hover:bg-[#F5F6F7]"
           @click="closeModal"
         >
-          取消
+          {{ $t('取消') }}
         </button>
         <button
           type="button"
@@ -180,7 +182,7 @@
           class="rounded-[4px] bg-[#2F7CF6] px-4 py-1.5 text-[13px] text-white hover:bg-[#246BE0] disabled:opacity-45"
           @click="confirmForward"
         >
-          {{ sending ? '转发中...' : `确定转发 (${selectedKeys.length})` }}
+          {{ sending ? $t('转发中...') : $t('确定转发 ({n})', { n: selectedKeys.length }) }}
         </button>
       </div>
     </div>

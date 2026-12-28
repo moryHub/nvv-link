@@ -1,3 +1,5 @@
+import { currentLocale } from './i18n'
+
 const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -39,23 +41,30 @@ export function formatSessionTime(ts, nowTs = Date.now()) {
   const now = getBeijingParts(nowTs)
   if (!date || !now) return ''
 
+  const loc = currentLocale.value
+  const isEn = loc === 'en-US'
+  const isTw = loc === 'zh-TW'
   const diffMs = now.ms - date.ms
   if (diffMs >= 0 && diffMs < 60 * 1000) {
-    return '刚刚'
+    return isEn ? 'Just now' : (isTw ? '剛剛' : '刚刚')
   }
-  if (diffMs >= 60 * 1000 && diffMs < 60 * 60 * 1000 && isSameDay(now.ms, date.ms)) {
+  if (diffMs >= 0 && diffMs >= 60 * 1000 && diffMs < 60 * 60 * 1000 && isSameDay(now.ms, date.ms)) {
     const mins = Math.floor(diffMs / 60000)
-    return `${mins}分钟前`
+    return isEn ? `${mins}m ago` : (isTw ? `${mins}分鐘前` : `${mins}分钟前`)
   }
   if (isSameDay(now.ms, date.ms)) {
     return formatHM(date.ms)
   }
 
   if (isSameDay(now.ms - DAY_MS, date.ms)) {
-    return '昨天'
+    return isEn ? 'Yesterday' : '昨天'
   }
 
-  const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+  const weekDays = isEn
+    ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    : (isTw
+        ? ['週日', '週一', '週二', '週三', '週四', '週五', '週六']
+        : ['周日', '周一', '周二', '周三', '周四', '周五', '周六'])
   if (diffMs >= 0 && diffMs < 7 * DAY_MS) {
     return weekDays[date.weekday]
   }
@@ -70,14 +79,17 @@ export function formatMessageTime(ts, nowTs = Date.now()) {
   const date = getBeijingParts(ts)
   const now = getBeijingParts(nowTs)
   if (!date || !now) return ''
+  const isEn = currentLocale.value === 'en-US'
 
   if (isSameDay(now.ms, date.ms)) {
     return formatHM(date.ms)
   }
   if (isSameDay(now.ms - DAY_MS, date.ms)) {
-    return `昨天 ${formatHM(date.ms)}`
+    return isEn ? `Yesterday ${formatHM(date.ms)}` : `昨天 ${formatHM(date.ms)}`
   }
-  return `${date.month}月${date.day}日 ${formatHM(date.ms)}`
+  return isEn
+    ? `${pad2(date.month)}/${pad2(date.day)} ${formatHM(date.ms)}`
+    : `${date.month}月${date.day}日 ${formatHM(date.ms)}`
 }
 
 export function formatHM(input) {
@@ -105,14 +117,16 @@ export function formatFileDate(ts, nowTs = Date.now()) {
   if (isSameDay(ts, nowTs)) {
     return `${pad2(p.hour)}:${pad2(p.minute)}`
   }
-  return `${p.year}年${p.month}月${p.day}日`
+  return currentLocale.value === 'en-US'
+    ? `${p.year}-${pad2(p.month)}-${pad2(p.day)}`
+    : `${p.year}年${p.month}月${p.day}日`
 }
 
 export function formatFileGroupLabel(ts, nowTs = Date.now()) {
   const p = getBeijingParts(ts || 0)
   if (!p) return ''
-  if (isSameDay(p.ms, nowTs)) return '今天'
-  return `${p.year}年${p.month}月`
+  if (isSameDay(p.ms, nowTs)) return currentLocale.value === 'en-US' ? 'Today' : '今天'
+  return currentLocale.value === 'en-US' ? `${p.year}-${pad2(p.month)}` : `${p.year}年${p.month}月`
 }
 
 export function formatBackupStamp(ts = Date.now()) {
