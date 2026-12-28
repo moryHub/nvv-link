@@ -173,6 +173,21 @@
       const stage = document.getElementById('stage')
       const infoPill = document.getElementById('infoPill')
       const btnPrev = document.getElementById('btnPrev')
+      const lang = new URLSearchParams(location.search).get('lang') || 'zh-CN'
+      const isEn = lang === 'en-US'
+      const isTw = lang === 'zh-TW'
+      const pick = (zh, en, tw) => (isEn ? en : (isTw ? tw : zh))
+      if (isEn || isTw) {
+        document.title = pick('图片', 'Image', '圖片')
+        imgEl.alt = pick('图片', 'Image', '圖片')
+        document.getElementById('btnPrev').title = pick('上一张 (←)', 'Previous (←)', '上一張 (←)')
+        document.getElementById('btnNext').title = pick('下一张 (→)', 'Next (→)', '下一張 (→)')
+        document.getElementById('btnOut').title = pick('缩小 (-)', 'Zoom Out (-)', '縮小 (-)')
+        document.getElementById('btnIn').title = pick('放大 (+)', 'Zoom In (+)', '放大 (+)')
+        document.getElementById('btnReset').title = pick('原图 1:1 (0)', 'Original 1:1 (0)', '原圖 1:1 (0)')
+        document.getElementById('btnRotate').title = pick('顺时针旋转 90° (R)', 'Rotate 90° CW (R)', '順時針旋轉 90° (R)')
+        document.getElementById('btnSave').title = pick('下载 / 另存为 (Ctrl+S)', 'Download / Save As (Ctrl+S)', '下載 / 另存為 (Ctrl+S)')
+      }
       const btnNext = document.getElementById('btnNext')
       const btnOut = document.getElementById('btnOut')
       const btnIn = document.getElementById('btnIn')
@@ -219,7 +234,7 @@
         offsetX = 0
         offsetY = 0
         applyTransform()
-        showPill('原图 1:1')
+        showPill(pick('原图 1:1', 'Original 1:1', '原圖 1:1'))
       }
 
       function fitToStage() {
@@ -299,14 +314,14 @@
         const item = currentItem()
         if (!item) return
         const res = await window.imgWinAPI.saveAs(item)
-        if (res?.ok) showPill('已保存')
+        if (res?.ok) showPill(pick('已保存', 'Saved', '已儲存'))
       }
 
       async function copyCurrentImage() {
         const item = currentItem()
         if (!item) return
         const res = await window.imgWinAPI.copyImage(item)
-        if (res?.ok) showPill('已复制到剪贴板')
+        if (res?.ok) showPill(pick('已复制到剪贴板', 'Copied to clipboard', '已複製到剪貼簿'))
       }
 
       btnPrev.addEventListener('click', prevImage)
@@ -364,11 +379,11 @@
         else if (action === 'forward') window.imgWinAPI.forwardImage(item)
         else if (action === 'sticker') {
           window.imgWinAPI.addSticker(item)
-          showPill('已添加到收藏表情')
+          showPill(pick('已添加到收藏表情', 'Added to favorite stickers', '已新增至收藏貼圖'))
         } else if (action === 'save') await saveCurrentImage()
         else if (action === 'folder') {
           const res = await window.imgWinAPI.openFolder(item)
-          if (res && !res.ok) showPill(res.error || '暂无本地路径')
+          if (res && !res.ok) showPill(isEn ? 'No local path' : (isTw ? '暫無本機路徑' : (res.error || '暂无本地路径')))
         }
       })
 

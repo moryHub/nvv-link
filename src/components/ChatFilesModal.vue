@@ -288,7 +288,7 @@
         <div class="flex shrink-0 items-center justify-between gap-2 px-5 py-2.5">
           <span class="text-[12px] text-[#8F959E]">
             <template v-if="activeCategory !== 'sender' && activeCategory !== 'chat'">
-              共 {{ filteredFiles.length }} 个文件
+              {{ $t('共 {n} 个文件', { n: filteredFiles.length }) }}
             </template>
           </span>
 
@@ -297,7 +297,7 @@
             class="flex shrink-0 items-center gap-1.5 rounded-[5px] border border-[#E5E6EB] bg-white px-2.5 py-1 text-[12px] text-[#5C6B7F] hover:bg-[#F5F6F7] transition"
             @click="sortBy = sortBy === 'time' ? 'size' : 'time'"
           >
-            <span>{{ sortBy === 'time' ? '按最新时间' : '按文件大小' }}</span>
+            <span>{{ sortBy === 'time' ? $t('按最新时间') : $t('按文件大小') }}</span>
             <span class="inline-flex h-4 w-4 items-center justify-center rounded bg-[#2F7CF6] text-white">
               <ArrowUpDown class="h-2.5 w-2.5" />
             </span>

@@ -153,7 +153,7 @@
                 @click="showAvatarPicker = true"
               >
                 <Avatar
-                  :name="form.name || '我'"
+                  :name="form.name || $t('我')"
                   :color="state.currentUser.avatarColor"
                   :avatar="form.avatar"
                   :size="36"
@@ -165,7 +165,7 @@
             <AvatarPickerModal
               v-model="showAvatarPicker"
               :selected="form.avatar"
-              :fallback-name="form.name || '我'"
+              :fallback-name="form.name || $t('我')"
               :fallback-color="state.currentUser.avatarColor"
               @select="form.avatar = $event"
             />

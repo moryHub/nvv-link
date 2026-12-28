@@ -9,10 +9,10 @@
       <div class="flex shrink-0 items-center justify-between border-b border-[#F2F3F5] bg-white px-5 py-3.5">
         <div class="min-w-0">
           <h3 class="truncate text-[14.5px] font-semibold text-[#1F2329]">
-            {{ state.viewingForwardMsg.forwardTitle || state.viewingForwardMsg.content || '聊天记录' }}
+            {{ state.viewingForwardMsg.forwardTitle || state.viewingForwardMsg.content || $t('聊天记录') }}
           </h3>
           <div class="text-[11px] text-[#8F959E]">
-            共 {{ items.length }} 条消息
+            {{ $t('共 {n} 条消息', { n: items.length }) }}
           </div>
         </div>
         <button
@@ -32,7 +32,7 @@
           class="py-3 space-y-1.5"
         >
           <div class="flex items-center justify-between text-[11.5px] text-[#8F959E]">
-            <span class="font-medium text-[#5C6B7F]">{{ item.senderName || '内网同事' }}</span>
+            <span class="font-medium text-[#5C6B7F]">{{ item.senderName || $t('内网同事') }}</span>
             <span>{{ formatMessageTime(item.timestamp) }}</span>
           </div>
 
@@ -64,7 +64,7 @@
             class="inline-flex items-center gap-2 rounded-[6px] bg-[#F5F6F7] px-3 py-1.5 text-[12.5px] text-[#1F2329]"
           >
             <FileText class="h-4 w-4 text-[#2F7CF6] shrink-0" />
-            <span class="truncate">{{ item.fileName || '文件' }}</span>
+            <span class="truncate">{{ item.fileName || $t('文件') }}</span>
             <span v-if="item.fileSize" class="text-[11px] text-[#8F959E]">({{ formatFileSize(item.fileSize) }})</span>
           </div>
 
@@ -73,7 +73,7 @@
             class="rounded-[6px] bg-[#F5F6F7] px-3 py-2 text-[12.5px] text-[#2F7CF6] cursor-pointer hover:bg-[#EEF5FF]"
             @click="state.viewingForwardMsg = item"
           >
-            [聊天记录] {{ item.forwardTitle || item.content || '查看详情' }}
+            {{ $t('[聊天记录]') }} {{ item.forwardTitle || item.content || $t('查看详情') }}
           </div>
 
           <div v-else class="whitespace-pre-wrap break-words text-[13px] leading-[1.6] text-[#1F2329] selectable-text">

@@ -28,7 +28,7 @@
           v-if="filteredNotes.length === 0"
           class="px-3 py-8 text-center text-[12px] text-[#8F959E]"
         >
-          {{ searchText ? '未找到匹配便签' : '暂无便签，点击上方新建' }}
+          {{ searchText ? $t('未找到匹配便签') : $t('暂无便签，点击上方新建') }}
         </div>
 
         <div
@@ -49,7 +49,7 @@
                 :style="{ backgroundColor: getColorMeta(note.color).dot }"
               />
               <span class="truncate text-[12.5px] font-medium">
-                {{ note.title || '无标题便签' }}
+                {{ note.title || $t('无标题便签') }}
               </span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -109,7 +109,7 @@
             @click="updateActiveNote({ pinned: !activeNote.pinned })"
           >
             <Pin class="h-3.5 w-3.5" />
-            {{ activeNote.pinned ? '已置顶' : '置顶' }}
+            {{ activeNote.pinned ? $t('已置顶') : $t('置顶') }}
           </button>
 
           <button
@@ -142,8 +142,8 @@
         />
 
         <div class="pt-2 border-t border-[#EBEEF5]/80 flex items-center justify-between text-[11.5px] text-[#8F959E]">
-          <span>字数：{{ (activeNote.content || '').length }}</span>
-          <span>本地自动保存 · 更新于 {{ formatTime(activeNote.updatedAt) }}</span>
+          <span>{{ $t('字数：{n}', { n: (activeNote.content || '').length }) }}</span>
+          <span>{{ $t('本地自动保存 · 更新于 {t}', { t: formatTime(activeNote.updatedAt) }) }}</span>
         </div>
       </div>
     </section>

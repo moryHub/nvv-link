@@ -122,7 +122,7 @@
             <div v-if="item.content" class="mt-1">{{ item.content }}</div>
           </template>
           <template v-else-if="item.msgType === 'forward'">
-            <span class="text-[#2F7CF6]">[聊天记录] {{ item.forwardTitle || item.content }}</span>
+            <span class="text-[#2F7CF6]">{{ $t('[聊天记录]') }} {{ item.forwardTitle || item.content }}</span>
           </template>
           <template v-else-if="item.msgType === 'file'">
             <a

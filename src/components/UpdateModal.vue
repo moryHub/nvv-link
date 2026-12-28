@@ -23,10 +23,10 @@
           </span>
           <div class="min-w-0">
             <div class="truncate text-[14.5px] font-semibold text-[#1F2329]">
-              发现新版本 v{{ info?.latestVersion || '' }}
+              {{ $t('发现新版本 v{v}', { v: info?.latestVersion || '' }) }}
             </div>
             <div class="truncate text-[11px] text-[#8F959E]">
-              当前版本 v{{ info?.currentVersion || '' }} · 来源：{{ info?.source === 'gitee' ? 'Gitee' : 'GitHub' }}
+              {{ $t('当前版本 v{v} · 来源：{source}', { v: info?.currentVersion || '', source: info?.source === 'gitee' ? 'Gitee' : 'GitHub' }) }}
             </div>
           </div>
         </div>
@@ -46,7 +46,7 @@
         </div>
         <ReleaseNotesView
           :notes="info?.notes || ''"
-          fallback="包含功能优化与稳定性修复，建议前往发行版页面下载升级。"
+          :fallback="$t('包含功能优化与稳定性修复，建议前往发行版页面下载升级。')"
         />
       </div>
 

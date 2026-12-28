@@ -4,11 +4,13 @@ const LOCALE_STORAGE_KEY = 'nvv_link_locale'
 
 export const SUPPORTED_LOCALES = [
   { id: 'zh-CN', label: '简体中文' },
+  { id: 'zh-TW', label: '繁體中文' },
   { id: 'en-US', label: 'English' }
 ]
 
 export function normalizeLocale(raw) {
   if (raw === 'en-US' || raw === 'en') return 'en-US'
+  if (raw === 'zh-TW' || raw === 'zh-HK' || raw === 'zh-Hant') return 'zh-TW'
   return 'zh-CN'
 }
 
@@ -1182,7 +1184,346 @@ const EN_DICT = {
   '仅支持向在线的内网Link同事发起远程协助': 'Remote assistance is only available for online NVV-Link peers',
   '对方当前不在线': 'Peer is currently offline',
   '当前已有进行中的远程协助会话': 'A remote assistance session is already active',
-  '仅支持邀请在线的内网Link同事协助本机': 'Only online NVV-Link peers can be invited to assist'
+  '仅支持邀请在线的内网Link同事协助本机': 'Only online NVV-Link peers can be invited to assist',
+  '我自己': 'Me',
+  '右键可发送消息、@TA 或拍一拍': 'Right-click to message, @mention, or nudge',
+  '已置顶该消息': 'Message pinned',
+  '已取消置顶': 'Unpinned',
+  '已置顶会话': 'Chat pinned',
+  '已开启消息免打扰': 'Notifications muted',
+  '已开启新消息提醒': 'Notifications enabled',
+  '群公告已更新': 'Group announcement updated',
+  '群公告已清空': 'Group announcement cleared',
+  '已清除好友备注': 'Alias cleared',
+  '对方已拒绝远程协助请求': 'Remote assist request declined',
+  '对方已开启远程控制权限': 'Remote control enabled by peer',
+  '对方已切换为仅观看模式': 'Peer switched to view-only mode',
+  '群文件注册失败': 'Failed to register group file',
+  '下载群文件失败，请确认上传方在线': 'Failed to download group file, ensure uploader is online',
+  '无法打开该文件，可能已被移动或未下载': 'Cannot open file; it may have been moved or not downloaded',
+  '文件路径不存在': 'File path does not exist',
+  '文件或目录不存在': 'File or folder does not exist',
+  '文件不存在': 'File does not exist',
+  '源文件不存在或暂不可用': 'Source file missing or unavailable',
+  '无效路径': 'Invalid path',
+  '出于安全考虑，已为您打开可执行文件所在目录': 'For security, opened the folder containing this executable',
+  '无法读取图片内容': 'Failed to read image data',
+  '当前图片暂无本地磁盘路径': 'This image has no local disk path',
+  '所选目录缺少有效的 manifest.json 或入口 HTML 文件': 'Selected folder lacks a valid manifest.json or entry HTML',
+  '暂无可导出的运行日志': 'No logs available to export',
+  '所选时间段内暂无运行日志': 'No logs in selected date range',
+  '当前系统暂不支持远程键鼠注入': 'Remote input injection is not supported on this OS',
+  '未授权远程控制': 'Remote control not authorized',
+  '无效的快照对象': 'Invalid snapshot object',
+  '文件下载失败，请确认对方在线': 'File download failed, ensure peer is online',
+  '日志导出失败': 'Failed to export logs',
+  '导入插件失败': 'Failed to import plugin',
+  '缺少飞鸽文件下载参数': 'Missing file download parameters',
+  '发送方 IP 不在白名单网段内，已拒绝下载': 'Sender IP not in allowlist, download blocked',
+  '上传方 IP 不在允许的内网白名单网段内': 'Uploader IP not in allowlist, download blocked',
+  '缺少上传方地址或文件 ID': 'Missing uploader address or file ID',
+  '非法的群文件 ID': 'Invalid group file ID',
+  '非法的服务端口': 'Invalid service port',
+  '缺少文件下载参数或参数非法': 'Missing or invalid file download parameters',
+  '非法的目标文件路径': 'Invalid target file path',
+  '未收到文件数据，可能发送方已取消或离线': 'No file data received; sender may have canceled or gone offline',
+  '连接飞鸽发送方超时': 'Connection to sender timed out',
+  '下载超时': 'Download timed out',
+  '对方已关闭接收远程协助邀请': 'Peer disabled remote assist invitations',
+  '对方正在忙或已处于远程协助中': 'Peer is busy or already in a remote session',
+  '对方拒绝了远程协助请求': 'Peer declined the remote assist request',
+  '今天': 'Today',
+  '内网同事': 'LAN Peer',
+  '内网群聊': 'LAN Group',
+  '内网部门': 'LAN Dept',
+  '内网终端': 'LAN Terminal',
+  '内网': 'LAN',
+  '群聊': 'Group',
+  '同事': 'Colleague',
+  '对方': 'Peer',
+  '未知': 'Unknown',
+  '未设置': 'Not set',
+  '未填写个人介绍': 'No bio yet',
+  '本机版本': 'App Version',
+  '客户端版本': 'Client Version',
+  '未知（旧版本）': 'Unknown (Legacy)',
+  '飞鸽 / 内网通 (2425)': 'IPMsg / FeiQ (2425)',
+  '内网Link 直连': 'NVV-Link Direct',
+  '聊天记录': 'Chat History',
+  '查看详情': 'View Details',
+  '未命名文件': 'Untitled file',
+  '转发中...': 'Forwarding...',
+  '文件': 'File',
+  '图片': 'Image',
+  '在线': 'Online',
+  '离线': 'Offline',
+  '打开目录': 'Open Folder',
+  '下载': 'Download',
+  '按最新时间': 'Newest First',
+  '按文件大小': 'By Size',
+  '计算中...': 'Computing...',
+  '点击选择或拖拽本地文件到此计算校验值': 'Click or drop a local file here to compute checksums',
+  '❌ 校验不一致': '❌ Checksum mismatch',
+  '已结束': 'Ended',
+  '进行中': 'Active',
+  '全部在线同事': 'All Online Peers',
+  '当前暂无在线的内网Link同事': 'No online NVV-Link peers',
+  '未找到匹配的同事': 'No matching peers',
+  '多选': 'Multiple',
+  '单选': 'Single',
+  '匿名': 'Anonymous',
+  '实名': 'Named',
+  '你已投票（可重新选择后更新）': 'Voted (you can change your vote)',
+  '点击选项后提交投票': 'Select option(s) to vote',
+  '更新投票': 'Update Vote',
+  '提交投票': 'Submit Vote',
+  '未找到匹配便签': 'No matching notes',
+  '暂无便签，点击上方新建': 'No notes yet, click New above',
+  '无标题便签': 'Untitled Note',
+  '已置顶': 'Pinned',
+  '置顶': 'Pin',
+  '正在初始化...': 'Initializing...',
+  '恢复超时': 'Restore timed out',
+  '今天还没有勾选完成的事项': 'No tasks completed today',
+  '暂无待办事项，保持专注': 'No pending tasks, stay focused',
+  '下载目录/NVV-Link': 'Downloads/NVV-Link',
+  '系统默认用户数据目录': 'System default userData directory',
+  '正在准备初始化...': 'Preparing initialization...',
+  '已跳过恢复，进入会话': 'Skipped restore, entering workspace',
+  '正在初始化应用事件...': 'Initializing app events...',
+  '读取本地缓存或磁盘备份超时，可尝试重新恢复或跳过直接进入': 'Loading cache/backup timed out; retry or skip',
+  '正在读取本地缓存配置...': 'Reading local cached config...',
+  '正在加载桌面配置与网络状态...': 'Loading desktop config & network state...',
+  '正在加载并合并历史消息...': 'Loading and merging chat history...',
+  '正在连接局域网通讯服务...': 'Connecting to LAN messaging service...',
+  '初始化完成': 'Initialization complete',
+  '初始化异常，已进入安全模式': 'Initialization error, entered safe mode',
+  '新消息': 'New message',
+  '窗口抖动': 'Window Shake',
+  '新版本提示': 'Update Available',
+  '包含功能优化与稳定性修复，建议前往发行版页面下载升级。': 'Includes improvements and bug fixes. Recommended to update from Releases.',
+  '欢迎使用新版本内网Link！本次更新包含体验优化与稳定性提升。': 'Welcome to the new NVV-Link! Includes UX improvements and stability fixes.',
+  '[@所有人]': '[@All]',
+  '[有人@我]': '[@You]',
+  '发送方已退出群聊': 'Sender left the group',
+  '对方已退出': 'Peer disconnected',
+  '我': 'Me',
+  '共 {n} 个文件': '{n} files',
+  '共 {n} 条消息': '{n} messages',
+  '已选 {n} 条消息': '{n} selected',
+  '将逐条发送 {n} 条消息': 'Send {n} messages individually',
+  '[{n}张图片]': '[{n} Images]',
+  '确定转发 ({n})': 'Forward ({n})',
+  '{name} · 请输入解锁密码继续使用': '{name} · Enter password to unlock',
+  '{name} ({status}) - 点击修改状态': '{name} ({status}) - Click to change status',
+  '发现新版本 v{v}': 'New version v{v} available',
+  '当前版本 v{v} · 来源：{source}': 'Current v{v} · Source: {source}',
+  '✅ 与 {v} 一致': '✅ Matches {v}',
+  'JSON 语法错误：{err}': 'JSON syntax error: {err}',
+  'JSON 格式有效（{stats}）': 'Valid JSON ({stats})',
+  '在此粘贴 JSON 内容，例如 {"name": "nvv-link", "port": 3001}': 'Paste JSON here, e.g. {"name": "nvv-link", "port": 3001}',
+  '{n} 行': '{n} lines',
+  '+{n} 新增': '+{n} added',
+  '-{n} 删除': '-{n} removed',
+  '{n} 相同': '{n} unchanged',
+  '{name} · {n} 人已投': '{name} · {n} voted',
+  '当前同网段在线 {n} 位内网Link同事，发起后将实时推送给在线同事，免建群统计。': '{n} NVV-Link peers online on this subnet. Polls push live without creating a group.',
+  '选项 {n}': 'Option {n}',
+  '全部在线同事 ({n})': 'All Online Peers ({n})',
+  '指定同事': 'Selected Peers',
+  '发起人：{name}': 'By: {name}',
+  '指定 {n} 位同事': '{n} selected peers',
+  '共 {n} 人参与': '{n} participants',
+  '{n} 票 ({p}%)': '{n} votes ({p}%)',
+  '发送方版本要求：v{req} · 当前版本：{cur}，建议升级客户端。': 'Requires sender v{req}+ · Your version: {cur}. Please update NVV-Link.',
+  '旧版本': 'Legacy',
+  '聊天记录（共 {n} 条）': 'Chat History ({n} items)',
+  '打开所在目录: {path}': 'Open folder: {path}',
+  '字数：{n}': 'Chars: {n}',
+  '本地自动保存 · 更新于 {t}': 'Auto-saved locally · Updated {t}',
+  '未找到与“{q}”相关的联系人、群聊或消息': 'No contacts, groups, or messages matching "{q}"',
+  '{n} 名成员': '{n} members',
+  '{t} 完成': 'Done at {t}',
+  '[同事]': '[Peer]',
+  '[群聊]': '[Group]',
+  '[文件]': '[File]',
+  '[聊天记录]': '[Chat History]',
+  '加载更早消息（还有 {n} 条）': 'Load earlier ({n} more)',
+  '加载更早消息': 'Load earlier messages',
+  '暂无成员已读，点击查看详情': 'No one has read yet; click for details',
+  '点击查看已读/未读成员列表': 'Click to view read/unread list',
+  '引用 {name}：': 'Replying to {name}: ',
+  '{name} ({n}个文件)': '{name} ({n} files)',
+  '部门：': 'Dept: ',
+  'IP：': 'IP: ',
+  '✓ 端口 {port} 正常运行中（已发现 {n} 位兼容用户）': '✓ Port {port} running ({n} compatible peers found)',
+  '✕ 端口 {port} 被第三方程序占用，请点击“释放占用并恢复”': '✕ Port {port} occupied by another app; click "Release & Restore"',
+  '⚠ 兼容模式未启动：{err}': '⚠ Compatibility not started: {err}',
+  '请检查配置后保存或点击恢复': 'Check settings, save, or click Restore',
+  '正常': 'OK',
+  '异常': 'Error',
+  '未监听': 'Not listening',
+  '未运行': 'Stopped',
+  '发现 UDP': 'Discovery UDP',
+  '兼容': 'Compat',
+  '✕ 目标 IP 格式不正确：{ip}': '✕ Invalid target IP: {ip}',
+  '✓ 已成功连通 {ip}:{port}，对方已加入联系人列表': '✓ Connected to {ip}:{port}; peer added to Contacts',
+  '⚠ {ip} 不在当前白名单网段内': '⚠ {ip} is outside allowed subnets',
+  '✕ 无法连通 {ip}:{port}（TCP 探测超时或被拒，请确认对方已开启内网Link且双方防火墙已放行 {tcp}/TCP 与 {udp}/UDP）': '✕ Cannot reach {ip}:{port} (TCP timeout/refused; verify peer is running and {tcp}/TCP & {udp}/UDP are allowed)',
+  '通常是因为双方或网络防火墙只放行了 2425，拦截了 {tcp}/TCP。': 'Usually firewalls allow 2425/UDP but block {tcp}/TCP.',
+  '主目录写入错误：': 'Primary write error: ',
+  '兜底目录写入错误：': 'Fallback write error: ',
+  '发现新版本 v{v}（{source}）': 'New version v{v} ({source})',
+  '共 {n} 款': '{n} presets',
+  '{name}撤回了一条消息': '{name} recalled a message',
+  '你 发送了一个窗口抖动': 'You sent a window shake',
+  '{name} 发送了一个窗口抖动': '{name} sent a window shake',
+  '{n}人已读': '{n} read',
+  '收藏表情 ({n})': 'Favorite Stickers ({n})',
+  '+ 添加表情': '+ Add Sticker',
+  '仅显示未入群的内网Link用户（已选 {n} 人）': 'NVV-Link users not in group ({n} selected)',
+  '白名单网段内发现的用户（已选 {n} 人，仅内网Link支持群聊）': 'Users discovered in whitelist ({n} selected, group chat for NVV-Link only)',
+  '去 Star': 'Star',
+  '提 Issue': 'Issue',
+  '共 {n} 天 · {size}': '{n} days · {size}',
+  '当前版本 v{cur} · 对应更新说明 v{ver}': 'Current v{cur} · Release notes v{ver}',
+  '，输入': ', or',
+  '内网环境无法直连外网？可复制链接用手机浏览器打开点亮 Star ⭐': 'Air-gapped LAN? Copy URL and open in mobile browser to Star ⭐'
+}
+
+// Traditional Chinese (zh-TW) phrase overrides (applied before single-char S2T map)
+const S2TW_PHRASES = [
+  ['文档/文件管理', '文件 / 檔案管理'],
+  ['配置文件', '設定檔'],
+  ['可执行文件', '可執行檔'],
+  ['源文件', '來源檔案'],
+  ['文件夹', '資料夾'],
+  ['文件', '檔案'],
+  ['文档', '文件'],
+  ['剪贴板', '剪貼簿'],
+  ['粘贴', '貼上'],
+  ['默认', '預設'],
+  ['设置', '設定'],
+  ['消息', '訊息'],
+  ['软件', '軟體'],
+  ['硬件', '硬體'],
+  ['局域网', '區域網路'],
+  ['网络', '網路'],
+  ['服务器', '伺服器'],
+  ['服务端', '伺服端'],
+  ['客户端', '用戶端'],
+  ['鼠标', '滑鼠'],
+  ['窗口', '視窗'],
+  ['图标', '圖示'],
+  ['登录', '登入'],
+  ['支持', '支援'],
+  ['保存', '儲存'],
+  ['刷新', '重新整理'],
+  ['导出', '匯出'],
+  ['导入', '匯入'],
+  ['内存', '記憶體'],
+  ['磁盘', '磁碟'],
+  ['硬盘', '硬碟'],
+  ['视频', '影片'],
+  ['音频', '音訊'],
+  ['链接', '連結'],
+  ['连接', '連線'],
+  ['连通', '連線'],
+  ['恢复', '恢復'],
+  ['回复', '回覆'],
+  ['修复', '修復'],
+  ['复原', '復原'],
+  ['反复', '反覆'],
+  ['轻松', '輕鬆'],
+  ['放松', '放鬆'],
+  ['干净', '乾淨'],
+  ['头发', '頭髮'],
+  ['这里', '這裡'],
+  ['那里', '那裡'],
+  ['哪里', '哪裡'],
+  ['里面', '裡面'],
+  ['群里', '群裡'],
+  ['系统', '系統'],
+  ['联系', '聯繫'],
+  ['关系', '關係'],
+  ['计划', '計畫'],
+  ['规划', '規劃'],
+  ['界面', '介面'],
+  ['页面', '頁面'],
+  ['周一', '週一'],
+  ['周二', '週二'],
+  ['周三', '週三'],
+  ['周四', '週四'],
+  ['周五', '週五'],
+  ['周六', '週六'],
+  ['周日', '週日'],
+  ['周末', '週末'],
+  ['周期', '週期'],
+  ['便携', '可攜'],
+  ['重启', '重新啟動']
+]
+
+// Complete S2T char map covering all Simplified Hanzi in the repository
+const S2TW_CHARS = {
+  与: '與', 专: '專', 业: '業', 丢: '丟', 两: '兩', 临: '臨', 为: '為', 义: '義', 乐: '樂', 书: '書',
+  云: '雲', 产: '產', 亲: '親', 仅: '僅', 从: '從', 仓: '倉', 优: '優', 会: '會', 传: '傳', 伤: '傷',
+  体: '體', 余: '餘', 侦: '偵', 侧: '側', 储: '儲', 兰: '蘭', 关: '關', 兴: '興', 兽: '獸', 内: '內',
+  册: '冊', 写: '寫', 军: '軍', 准: '準', 击: '擊', 划: '劃', 则: '則', 刚: '剛', 创: '創', 删: '刪',
+  别: '別', 制: '製', 办: '辦', 务: '務', 动: '動', 势: '勢', 区: '區', 协: '協', 单: '單', 占: '佔',
+  卫: '衛', 却: '卻', 历: '歷', 压: '壓', 厨: '廚', 参: '參', 双: '雙', 发: '發', 叠: '疊', 号: '號',
+  吓: '嚇', 吗: '嗎', 启: '啟', 吴: '吳', 员: '員', 嘘: '噓', 围: '圍', 国: '國', 图: '圖', 圆: '圓',
+  坏: '壞', 块: '塊', 墙: '牆', 处: '處', 备: '備', 复: '複', 够: '夠', 头: '頭', 夹: '夾', 奖: '獎',
+  妈: '媽', 孙: '孫', 学: '學', 实: '實', 宠: '寵', 宽: '寬', 对: '對', 导: '導', 将: '將', 尝: '嘗',
+  尴: '尷', 层: '層', 属: '屬', 师: '師', 带: '帶', 帮: '幫', 并: '並', 广: '廣', 庆: '慶', 库: '庫',
+  应: '應', 开: '開', 异: '異', 张: '張', 弹: '彈', 强: '強', 归: '歸', 当: '當', 录: '錄', 径: '徑',
+  态: '態', 怜: '憐', 总: '總', 悬: '懸', 惊: '驚', 截: '截', 户: '戶', 执: '執', 扩: '擴', 扫: '掃',
+  扰: '擾', 护: '護', 报: '報', 拟: '擬', 拦: '攔', 择: '擇', 挡: '擋', 换: '換', 据: '據', 损: '損',
+  摇: '搖', 撤: '撤', 敌: '敵', 数: '數', 断: '斷', 无: '無', 旧: '舊', 时: '時', 昵: '暱', 显: '顯',
+  晓: '曉', 晕: '暈', 暂: '暫', 术: '術', 机: '機', 权: '權', 条: '條', 来: '來', 极: '極', 构: '構',
+  枫: '楓', 标: '標', 栈: '棧', 栏: '欄', 树: '樹', 档: '檔', 检: '檢', 椭: '橢', 樱: '櫻', 欢: '歡',
+  气: '氣', 汇: '匯', 沟: '溝', 没: '沒', 泪: '淚', 浅: '淺', 测: '測', 浏: '瀏', 滚: '滾', 满: '滿',
+  激: '激', 灯: '燈', 灵: '靈', 点: '點', 烁: '爍', 烟: '煙', 热: '熱', 爱: '愛', 状: '狀', 独: '獨',
+  猪: '豬', 猫: '貓', 环: '環', 现: '現', 画: '畫', 畅: '暢', 监: '監', 盘: '盤', 码: '碼', 础: '礎',
+  确: '確', 礼: '禮', 离: '離', 称: '稱', 稳: '穩', 窗: '窗', 端: '端', 笔: '筆', 筑: '築', 筛: '篩',
+  签: '籤', 简: '簡', 类: '類', 粘: '黏', 红: '紅', 级: '級', 纯: '純', 纸: '紙', 线: '線',
+  组: '組', 细: '細', 终: '終', 绍: '紹', 经: '經', 绑: '綁', 结: '結', 给: '給', 络: '絡', 绝: '絕',
+  统: '統', 继: '繼', 续: '續', 维: '維', 综: '綜', 绿: '綠', 缀: '綴', 缓: '緩', 编: '編', 缩: '縮',
+  网: '網', 罗: '羅', 职: '職', 联: '聯', 胜: '勝', 胶: '膠', 脑: '腦', 脚: '腳', 脸: '臉', 艺: '藝',
+  节: '節', 苏: '蘇', 范: '範', 荐: '薦', 荧: '螢', 获: '獲', 营: '營', 蓝: '藍', 藏: '藏', 虑: '慮',
+  见: '見', 观: '觀', 规: '規', 视: '視', 览: '覽', 解: '解', 触: '觸', 计: '計', 认: '認', 讥: '譏',
+  让: '讓', 议: '議', 讯: '訊', 记: '記', 讶: '訝', 许: '許', 设: '設', 访: '訪', 证: '證', 识: '識',
+  诊: '診', 词: '詞', 译: '譯', 试: '試', 话: '話', 询: '詢', 该: '該', 详: '詳', 语: '語', 误: '誤',
+  说: '說', 请: '請', 读: '讀', 调: '調', 谢: '謝', 负: '負', 责: '責', 败: '敗', 质: '質', 贴: '貼',
+  费: '費', 资: '資', 赏: '賞', 赛: '賽', 赞: '讚', 赵: '趙', 趣: '趣', 跃: '躍', 车: '車', 轩: '軒',
+  转: '轉', 轮: '輪', 软: '軟', 轻: '輕', 载: '載', 较: '較', 辅: '輔', 辑: '輯', 输: '輸', 边: '邊',
+  达: '達', 迁: '遷', 过: '過', 运: '運', 还: '還', 这: '這', 进: '進', 远: '遠', 连: '連', 适: '適',
+  选: '選', 递: '遞', 迟: '遲', 遮: '遮', 郑: '鄭', 醒: '醒', 采: '採', 释: '釋', 针: '針', 钉: '釘',
+  钟: '鐘', 钮: '鈕', 铁: '鐵', 银: '銀', 链: '鏈', 销: '銷', 锁: '鎖', 锋: '鋒', 锦: '錦', 键: '鍵',
+  镜: '鏡', 长: '長', 门: '門', 闪: '閃', 闭: '閉', 问: '問', 闲: '閒', 间: '間', 闹: '鬧', 阳: '陽',
+  际: '際', 陈: '陳', 随: '隨', 隐: '隱', 难: '難', 雾: '霧', 震: '震', 静: '靜', 韵: '韻', 页: '頁',
+  顶: '頂', 项: '項', 顺: '順', 预: '預', 频: '頻', 题: '題', 颜: '顏', 风: '風', 飞: '飛', 餐: '餐',
+  馈: '饋', 馋: '饞', 马: '馬', 驼: '駝', 骂: '罵', 验: '驗', 骷: '骷', 髅: '髏', 鱼: '魚', 鲤: '鯉',
+  鲸: '鯨', 鸟: '鳥', 鸽: '鴿', 鹅: '鵝', 鹉: '鵡', 鹤: '鶴', 鹦: '鸚', 鹰: '鷹', 黄: '黃', 龟: '龜',
+  后: '後', 错: '錯', 众: '眾', 补: '補'
+}
+
+const S2TW_PHRASE_MAP = Object.fromEntries(S2TW_PHRASES)
+const S2TW_REGEX = new RegExp(
+  [...S2TW_PHRASES]
+    .sort((a, b) => b[0].length - a[0].length)
+    .map(([k]) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|') + '|[\\u4e00-\\u9fa5]',
+  'g'
+)
+
+export function toZhTW(input) {
+  const str = String(input ?? '')
+  if (!str) return str
+  return str.replace(S2TW_REGEX, (tok) => S2TW_PHRASE_MAP[tok] ?? S2TW_CHARS[tok] ?? tok)
+}
+
+export function zhTw(zhText) {
+  return currentLocale.value === 'zh-TW' ? toZhTW(zhText) : zhText
 }
 
 const TOAST_PATTERNS = [
@@ -1233,12 +1574,39 @@ const TOAST_PATTERNS = [
   [/^已删除群文件：(.+)$/, (m) => `Deleted group file: ${m[1]}`],
   [/^已向「(.+)」发送远程协助请求，等待对方确认\.\.\.$/, (m) => `Sent remote request to "${m[1]}", waiting...`],
   [/^已邀请「(.+)」协助操作本机，等待对方接受\.\.\.$/, (m) => `Invited "${m[1]}" to assist, waiting...`],
+  [/^已将备注修改为「(.*)」$/, (m) => `Alias updated to "${m[1]}"`],
+  [/^收到新版功能消息（需\s*v?(.+)\+），当前版本过低，建议升级客户端$/, (m) => `Feature requires v${m[1]}+; please update NVV-Link`],
+  [/^已合并转发\s*(\d+)\s*条消息至\s*(\d+)\s*个会话$/, (m) => `Merged & forwarded ${m[1]} messages to ${m[2]} chats`],
+  [/^已逐条转发\s*(\d+)\s*条消息至\s*(\d+)\s*个会话$/, (m) => `Forwarded ${m[1]} messages to ${m[2]} chats`],
+  [/^连接发送方失败[:：]\s*(.+)$/, (m) => `Failed to connect to sender: ${m[1]}`],
+  [/^无法连接上传方[:：]\s*(.+)$/, (m) => `Cannot connect to uploader: ${m[1]}`],
+  [/^无法连接发送方[:：]\s*(.+)$/, (m) => `Cannot connect to sender: ${m[1]}`],
+  [/^下载失败（HTTP\s*(\d+)），请确认(?:上传方|发送方)在线$/, (m) => `Download failed (HTTP ${m[1]}), ensure peer is online`],
   [/^打开独立窗口失败[:：]\s*(.+)$/, (m) => `Failed to open window: ${m[1]}`]
 ]
 
 export function translateToast(rawMsg) {
   const msg = String(rawMsg || '')
-  if (!msg || currentLocale.value !== 'en-US') return msg
+  if (!msg || currentLocale.value === 'zh-CN') return msg
+  if (currentLocale.value === 'zh-TW') {
+    const mRemark = msg.match(/^已将备注修改为「(.*)」$/)
+    if (mRemark) return `已將備註修改為「${mRemark[1]}」`
+    const mPeerReq = msg.match(/^已向「(.+)」发送远程协助请求，等待对方确认\.\.\.$/)
+    if (mPeerReq) return `已向「${mPeerReq[1]}」發送遠端協助請求，等待對方確認...`
+    const mPeerInv = msg.match(/^已邀请「(.+)」协助操作本机，等待对方接受\.\.\.$/)
+    if (mPeerInv) return `已邀請「${mPeerInv[1]}」協助操作本機，等待對方接受...`
+    const mFavRm = msg.match(/^已将「(.+)」移出我的常用$/)
+    if (mFavRm) return `已將「${mFavRm[1]}」移出我的常用`
+    const mFavAdd = msg.match(/^已将「(.+)」添加到我的常用$/)
+    if (mFavAdd) return `已將「${mFavAdd[1]}」新增至我的常用`
+    const mRmFriend = msg.match(/^已删除好友「(.+)」$/)
+    if (mRmFriend) return `已刪除好友「${mRmFriend[1]}」`
+    const mSaved = msg.match(/^(已保存至|已另存为)[：:\s]*(.+)$/)
+    if (mSaved) return `${toZhTW(mSaved[1])}：${mSaved[2]}`
+    const mFile = msg.match(/^(已上传群文件|已删除群文件|正在下载)[：:\s]*(.+)$/)
+    if (mFile) return `${toZhTW(mFile[1])}${mFile[1] === '正在下载' ? ' ' : '：'}${mFile[2]}`
+    return toZhTW(msg)
+  }
   const exact = t(msg)
   if (exact !== msg) return exact
   for (const [re, fn] of TOAST_PATTERNS) {
@@ -1248,11 +1616,52 @@ export function translateToast(rawMsg) {
   return msg
 }
 
+const SYSTEM_MSG_PATTERNS = [
+  [/^(.+?)\s+拍了拍\s+“([^”]+)”(.*)$/, (m) => `${m[1]} nudged "${m[2]}"${m[3]}`],
+  [/^(.+?)\s+发起了群聊$/, (m) => `${m[1]} started a group chat`],
+  [/^(.+?)\s+邀请\s+(.+?)\s+加入了群聊$/, (m) => `${m[1]} invited ${m[2]} to the group chat`],
+  [/^(.+?)\s+将\s+(.+?)\s+移出了群聊$/, (m) => `${m[1]} removed ${m[2]} from the group chat`],
+  [/^(.+?)\s+退出了群聊$/, (m) => `${m[1]} left the group chat`],
+  [/^(.+?)\s+更新了群公告：(.+)$/, (m) => `${m[1]} updated the group announcement: ${m[2]}`],
+  [/^(.+?)\s+清空了群公告$/, (m) => `${m[1]} cleared the group announcement`],
+  [/^(.+?)\s+将群名修改为“(.+)”$/, (m) => `${m[1]} renamed the group to "${m[2]}"`],
+  [/^(.+?)\s+上传了群文件：(.+)$/, (m) => `${m[1]} uploaded a group file: ${m[2]}`],
+  [/^(.+?)\s+删除了群文件：(.+)$/, (m) => `${m[1]} deleted a group file: ${m[2]}`]
+]
+
+const SYSTEM_MSG_PATTERNS_TW = [
+  [/^(.+?)\s+拍了拍\s+“([^”]+)”(.*)$/, (m) => `${m[1]} 拍了拍 “${m[2]}”${m[3]}`],
+  [/^(.+?)\s+发起了群聊$/, (m) => `${m[1]} 發起了群組聊天`],
+  [/^(.+?)\s+邀请\s+(.+?)\s+加入了群聊$/, (m) => `${m[1]} 邀請 ${m[2]} 加入了群組聊天`],
+  [/^(.+?)\s+将\s+(.+?)\s+移出了群聊$/, (m) => `${m[1]} 將 ${m[2]} 移出了群組聊天`],
+  [/^(.+?)\s+退出了群聊$/, (m) => `${m[1]} 退出了群組聊天`],
+  [/^(.+?)\s+更新了群公告：(.+)$/, (m) => `${m[1]} 更新了群組公告：${m[2]}`],
+  [/^(.+?)\s+清空了群公告$/, (m) => `${m[1]} 清空了群組公告`],
+  [/^(.+?)\s+将群名修改为“(.+)”$/, (m) => `${m[1]} 將群組名稱修改為「${m[2]}」`],
+  [/^(.+?)\s+上传了群文件：(.+)$/, (m) => `${m[1]} 上傳了群組檔案：${m[2]}`],
+  [/^(.+?)\s+删除了群文件：(.+)$/, (m) => `${m[1]} 刪除了群組檔案：${m[2]}`]
+]
+
+export function translateSystemMessage(rawMsg) {
+  const msg = String(rawMsg || '')
+  if (!msg || currentLocale.value === 'zh-CN') return msg
+  const list = currentLocale.value === 'zh-TW' ? SYSTEM_MSG_PATTERNS_TW : SYSTEM_MSG_PATTERNS
+  for (const [re, fn] of list) {
+    const m = msg.match(re)
+    if (m) return fn(m)
+  }
+  return currentLocale.value === 'zh-TW' ? toZhTW(msg) : msg
+}
+
 export function t(key, params) {
-  const dict = MESSAGES[currentLocale.value] || MESSAGES['zh-CN']
-  let text = dict[key]
-  if (text === undefined) {
-    text = currentLocale.value === 'en-US' ? (EN_DICT[key] ?? key) : (MESSAGES['zh-CN'][key] ?? key)
+  const loc = currentLocale.value
+  let text
+  if (loc === 'en-US') {
+    text = MESSAGES['en-US'][key] ?? EN_DICT[key] ?? key
+  } else if (loc === 'zh-TW') {
+    text = toZhTW(MESSAGES['zh-CN'][key] ?? key)
+  } else {
+    text = MESSAGES['zh-CN'][key] ?? key
   }
   if (params && typeof params === 'object') {
     for (const [k, v] of Object.entries(params)) {

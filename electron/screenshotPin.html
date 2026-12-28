@@ -134,6 +134,21 @@
       const btnClose = document.getElementById('btnClose')
       const scalePill = document.getElementById('scalePill')
       const toast = document.getElementById('toast')
+      const lang = new URLSearchParams(location.search).get('lang') || 'zh-CN'
+      const isEn = lang === 'en-US'
+      const isTw = lang === 'zh-TW'
+      const pick = (zh, en, tw) => (isEn ? en : (isTw ? tw : zh))
+      if (isEn || isTw) {
+        document.title = pick('贴图', 'Pin', '貼圖')
+        pinImg.alt = pick('贴图', 'Pinned Image', '貼圖')
+        btnReset.title = pick('还原 1:1 大小 (0)', 'Reset 1:1 (0)', '還原 1:1 大小 (0)')
+        btnCopy.textContent = pick('复制', 'Copy', '複製')
+        btnCopy.title = pick('复制图片 (Ctrl+C)', 'Copy Image (Ctrl+C)', '複製圖片 (Ctrl+C)')
+        btnAlpha.textContent = pick('透明', 'Opacity', '透明')
+        btnAlpha.title = pick('切换半透明', 'Toggle Translucent', '切換半透明')
+        btnClose.title = pick('关闭贴图 (Esc / 双击)', 'Close Pin (Esc / Double-click)', '關閉貼圖 (Esc / 雙擊)')
+        toast.textContent = pick('已复制', 'Copied', '已複製')
+      }
 
       let imageDataUrl = ''
       let baseWidth = 200
@@ -188,13 +203,13 @@
       function toggleTranslucent() {
         translucent = !translucent
         window.pinAPI.setOpacity(translucent ? 0.55 : 1)
-        showToast(translucent ? '透明度 55%' : '透明度 100%')
+        showToast(translucent ? pick('透明度 55%', 'Opacity 55%', '透明度 55%') : pick('透明度 100%', 'Opacity 100%', '透明度 100%'))
       }
 
       function copyCurrentImage() {
         if (!imageDataUrl) return
         window.pinAPI.copyImage(imageDataUrl)
-        showToast('已复制到剪贴板')
+        showToast(pick('已复制到剪贴板', 'Copied to clipboard', '已複製到剪貼簿'))
       }
 
       window.pinAPI.onInitPin((payload) => {

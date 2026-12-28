@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-1 flex-col bg-white overflow-y-auto select-text">
     <div class="flex flex-1 items-center justify-center px-8 py-10">
-      <div class="w-full max-w-[420px]">
+      <div class="w-full max-w-[460px]">
         <!-- Top Header: Avatar + Name + More Menu -->
         <div class="flex items-start justify-between gap-4 pb-6 border-b border-[#EBEEF5]">
           <div class="flex items-center gap-4 min-w-0">
@@ -80,7 +80,7 @@
           <div class="text-[12px] text-[#8F959E]">{{ $t('朋友资料') }}</div>
 
           <div v-if="!isSelf" class="flex items-center gap-6">
-            <span class="w-16 shrink-0 text-[#8F959E]">{{ $t('备注') }}</span>
+            <span class="w-[96px] shrink-0 whitespace-nowrap text-[#8F959E]">{{ $t('备注') }}</span>
             <div v-if="editingRemark" class="flex flex-1 items-center gap-2">
               <input
                 ref="remarkInputRef"
@@ -120,13 +120,13 @@
           </div>
 
           <div class="flex items-center gap-6">
-            <span class="w-16 shrink-0 text-[#8F959E]">{{ $t('部门') }}</span>
-            <span class="text-[#1F2329] truncate">{{ user.dept || '内网部门' }}</span>
+            <span class="w-[96px] shrink-0 whitespace-nowrap text-[#8F959E]">{{ $t('部门') }}</span>
+            <span class="text-[#1F2329] truncate">{{ user.dept || $t('内网部门') }}</span>
           </div>
 
           <div class="flex items-center gap-6">
-            <span class="w-16 shrink-0 text-[#8F959E]">{{ $t('工号') }}</span>
-            <span class="text-[#1F2329] truncate">{{ user.empId || '未设置' }}</span>
+            <span class="w-[96px] shrink-0 whitespace-nowrap text-[#8F959E]">{{ $t('工号') }}</span>
+            <span class="text-[#1F2329] truncate">{{ user.empId || $t('未设置') }}</span>
           </div>
         </div>
 
@@ -135,7 +135,7 @@
           <div class="text-[12px] text-[#8F959E]">{{ $t('更多信息') }}</div>
 
           <div class="flex items-center gap-6">
-            <span class="w-16 shrink-0 text-[#8F959E]">{{ $t('内网 IP') }}</span>
+            <span class="w-[96px] shrink-0 whitespace-nowrap text-[#8F959E]">{{ $t('内网 IP') }}</span>
             <button
               v-if="user.ip"
               type="button"
@@ -149,28 +149,28 @@
           </div>
 
           <div class="flex items-center gap-6">
-            <span class="w-16 shrink-0 text-[#8F959E]">{{ $t('协议类型') }}</span>
+            <span class="w-[96px] shrink-0 whitespace-nowrap text-[#8F959E]">{{ $t('协议类型') }}</span>
             <span class="text-[#1F2329]">
-              {{ isIpmsgUser ? '飞鸽 / 内网通 (2425)' : '内网Link 直连' }}
+              {{ isIpmsgUser ? $t('飞鸽 / 内网通 (2425)') : $t('内网Link 直连') }}
             </span>
           </div>
 
           <div class="flex items-center gap-6">
-            <span class="w-16 shrink-0 text-[#8F959E]">{{ isSelf ? '本机版本' : '客户端版本' }}</span>
+            <span class="w-[96px] shrink-0 whitespace-nowrap text-[#8F959E]">{{ isSelf ? $t('本机版本') : $t('客户端版本') }}</span>
             <span class="font-mono text-[#1F2329]">
               <template v-if="isIpmsgUser">{{ $t('非内网Link客户端') }}</template>
               <template v-else-if="isSelf">{{ formatVersion(state.currentUser.appVersion) }}</template>
-              <template v-else>{{ user.appVersion ? formatVersion(user.appVersion) : '未知（旧版本）' }}</template>
+              <template v-else>{{ user.appVersion ? formatVersion(user.appVersion) : $t('未知（旧版本）') }}</template>
             </span>
           </div>
 
           <div class="flex items-start gap-6">
-            <span class="w-16 shrink-0 text-[#8F959E]">{{ $t('个人介绍') }}</span>
+            <span class="w-[96px] shrink-0 whitespace-nowrap text-[#8F959E]">{{ $t('个人介绍') }}</span>
             <span
               class="flex-1 leading-relaxed whitespace-pre-wrap break-words"
               :class="user.bio ? 'text-[#1F2329]' : 'text-[#BBBFC4]'"
             >
-              {{ user.bio || '未填写个人介绍' }}
+              {{ user.bio || $t('未填写个人介绍') }}
             </span>
           </div>
         </div>
@@ -250,6 +250,7 @@ import { ref, computed, watch, nextTick } from 'vue'
 import { MessageCircle, Smile, Trash2, Pencil, MoreHorizontal } from 'lucide-vue-next'
 import Avatar from './Avatar.vue'
 import { useImStore } from '../stores/useImStore'
+import { t } from '../utils/i18n'
 
 const props = defineProps({
   user: { type: Object, required: true }
@@ -312,7 +313,7 @@ function confirmDeleteFriend() {
 }
 
 function formatVersion(v) {
-  if (!v) return '未知'
+  if (!v) return t('未知')
   return String(v).startsWith('v') ? v : `v${v}`
 }
 </script>

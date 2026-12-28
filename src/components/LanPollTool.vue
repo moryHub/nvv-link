@@ -44,12 +44,12 @@
             </button>
           </div>
           <div class="mt-1 flex items-center justify-between text-[11px] text-[#8F959E]">
-            <span>{{ poll.creatorName }} · {{ Object.keys(poll.votes || {}).length }} 人已投</span>
+            <span>{{ $t('{name} · {n} 人已投', { name: poll.creatorName, n: Object.keys(poll.votes || {}).length }) }}</span>
             <span
               class="rounded px-1.5 py-0.2 text-[10px]"
               :class="poll.closed ? 'bg-slate-200 text-slate-600' : 'bg-emerald-50 text-emerald-600'"
             >
-              {{ poll.closed ? '已结束' : '进行中' }}
+              {{ poll.closed ? $t('已结束') : $t('进行中') }}
             </span>
           </div>
         </div>
@@ -64,7 +64,7 @@
           <div>
             <h3 class="text-[16px] font-semibold text-[#1F2329]">{{ $t('发起局域网临时投票') }}</h3>
             <p class="mt-0.5 text-[12px] text-[#8F959E]">
-              当前同网段在线 {{ onlinePeerCount }} 位内网Link同事，发起后将实时推送给在线同事，免建群统计。
+              {{ $t('当前同网段在线 {n} 位内网Link同事，发起后将实时推送给在线同事，免建群统计。', { n: onlinePeerCount }) }}
             </p>
           </div>
         </div>
@@ -98,7 +98,7 @@
                 v-model="draftOptions[idx]"
                 type="text"
                 maxlength="60"
-                :placeholder="`选项 ${idx + 1}`"
+                :placeholder="$t('选项 {n}', { n: idx + 1 })"
                 class="flex-1 rounded-[6px] border border-[#E5E6EB] bg-white px-3 py-1.5 text-[12.5px] text-[#1F2329] focus:border-[#2F7CF6] focus:outline-none"
               />
               <button
@@ -134,7 +134,7 @@
                   :class="draftScope === 'all' ? 'bg-white text-[#1677FF] shadow-sm' : 'text-[#5C6B7F]'"
                   @click="draftScope = 'all'"
                 >
-                  全部在线同事 ({{ onlineNativePeers.length }})
+                  {{ $t('全部在线同事 ({n})', { n: onlineNativePeers.length }) }}
                 </button>
                 <button
                   type="button"
@@ -142,7 +142,7 @@
                   :class="draftScope === 'selected' ? 'bg-white text-[#1677FF] shadow-sm' : 'text-[#5C6B7F]'"
                   @click="draftScope = 'selected'"
                 >
-                  指定同事{{ draftTargetIds.length > 0 ? ` (${draftTargetIds.length})` : '' }}
+                  {{ $t('指定同事') }}{{ draftTargetIds.length > 0 ? ` (${draftTargetIds.length})` : '' }}
                 </button>
               </div>
             </div>
@@ -172,7 +172,7 @@
               </div>
 
               <div v-if="filteredNativePeers.length === 0" class="py-3 text-center text-[11.5px] text-[#8F959E]">
-                {{ onlineNativePeers.length === 0 ? '当前暂无在线的内网Link同事' : '未找到匹配的同事' }}
+                {{ onlineNativePeers.length === 0 ? $t('当前暂无在线的内网Link同事') : $t('未找到匹配的同事') }}
               </div>
               <div v-else class="max-h-36 overflow-y-auto grid grid-cols-2 gap-1.5">
                 <label
@@ -222,15 +222,15 @@
                 class="rounded px-1.5 py-0.5 text-[10.5px] font-medium"
                 :class="activePoll.closed ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-600'"
               >
-                {{ activePoll.closed ? '已结束' : '进行中' }}
+                {{ activePoll.closed ? $t('已结束') : $t('进行中') }}
               </span>
             </div>
             <p class="mt-1 text-[12px] text-[#8F959E]">
-              发起人：{{ activePoll.creatorName }} ·
-              {{ activePoll.multiple ? '多选' : '单选' }} ·
-              {{ activePoll.anonymous ? '匿名' : '实名' }} ·
-              {{ activePoll.targetIds?.length > 0 ? `指定 ${activePoll.targetIds.length} 位同事` : '全部在线同事' }} ·
-              共 {{ totalVoters }} 人参与
+              {{ $t('发起人：{name}', { name: activePoll.creatorName }) }} ·
+              {{ activePoll.multiple ? $t('多选') : $t('单选') }} ·
+              {{ activePoll.anonymous ? $t('匿名') : $t('实名') }} ·
+              {{ activePoll.targetIds?.length > 0 ? $t('指定 {n} 位同事', { n: activePoll.targetIds.length }) : $t('全部在线同事') }} ·
+              {{ $t('共 {n} 人参与', { n: totalVoters }) }}
             </p>
           </div>
 
@@ -274,7 +274,7 @@
                 <span class="text-[13.5px] font-medium text-[#1F2329] break-words">{{ opt.text }}</span>
               </div>
               <div class="shrink-0 text-right text-[12px] text-[#5C6B7F] font-mono">
-                {{ getOptionCount(opt.id) }} 票 ({{ getOptionPercent(opt.id) }}%)
+                {{ $t('{n} 票 ({p}%)', { n: getOptionCount(opt.id), p: getOptionPercent(opt.id) }) }}
               </div>
             </div>
 
@@ -289,7 +289,7 @@
 
         <div v-if="!activePoll.closed" class="flex items-center justify-between pt-1">
           <span class="text-[12px] text-[#8F959E]">
-            {{ hasVoted ? '你已投票（可重新选择后更新）' : '点击选项后提交投票' }}
+            {{ hasVoted ? $t('你已投票（可重新选择后更新）') : $t('点击选项后提交投票') }}
           </span>
           <button
             type="button"
@@ -297,7 +297,7 @@
             :disabled="pendingOptionIds.length === 0"
             @click="submitVote"
           >
-            {{ hasVoted ? '更新投票' : '提交投票' }}
+            {{ hasVoted ? $t('更新投票') : $t('提交投票') }}
           </button>
         </div>
       </div>

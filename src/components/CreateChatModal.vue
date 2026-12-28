@@ -35,13 +35,9 @@
           <div class="flex items-center justify-between text-[12px] text-[#8F959E] mb-2">
             <span>
               {{
-                currentLocale === 'en-US'
-                  ? (state.createChatPreset === 'add-to-session'
-                    ? `NVV-Link users not in group (${selectedIds.length} selected)`
-                    : `Users discovered in whitelist (${selectedIds.length} selected, group chat for NVV-Link only)`)
-                  : (state.createChatPreset === 'add-to-session'
-                    ? `仅显示未入群的内网Link用户（已选 ${selectedIds.length} 人）`
-                    : `白名单网段内发现的用户（已选 ${selectedIds.length} 人，仅内网Link支持群聊）`)
+                state.createChatPreset === 'add-to-session'
+                  ? $t('仅显示未入群的内网Link用户（已选 {n} 人）', { n: selectedIds.length })
+                  : $t('白名单网段内发现的用户（已选 {n} 人，仅内网Link支持群聊）', { n: selectedIds.length })
               }}
             </span>
           </div>
@@ -97,7 +93,7 @@
                       {{ $t('飞鸽仅单聊') }}
                     </span>
                   </div>
-                  <div class="text-[11px] text-[#8F959E] truncate">{{ c.dept }} · {{ c.ip || '内网' }}</div>
+                  <div class="text-[11px] text-[#8F959E] truncate">{{ c.dept }} · {{ c.ip || $t('内网') }}</div>
                 </div>
               </label>
 

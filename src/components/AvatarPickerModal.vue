@@ -10,7 +10,7 @@
         <div class="flex items-center gap-2">
           <span class="text-[14px] font-semibold text-[#1F2329]">{{ $t('选择头像') }}</span>
           <span class="rounded bg-[#EEF5FF] px-1.5 py-0.5 text-[11px] font-medium text-[#2F7CF6]">
-            {{ currentLocale === 'en-US' ? `${AVATAR_PRESETS.length} presets` : `共 ${AVATAR_PRESETS.length} 款` }}
+            {{ $t('共 {n} 款', { n: AVATAR_PRESETS.length }) }}
           </span>
         </div>
         <button
@@ -101,7 +101,7 @@
       <div class="flex shrink-0 items-center justify-between border-t border-[#E5E6EB] bg-[#F9FAFB] px-4 py-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
           <Avatar
-            :name="fallbackName || '我'"
+            :name="fallbackName || $t('我')"
             :color="fallbackColor"
             :avatar="draftAvatar"
             :size="32"

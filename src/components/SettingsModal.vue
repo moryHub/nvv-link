@@ -159,11 +159,11 @@
                   </div>
 
                   <div class="text-[12px] leading-[1.55] text-[#8F959E]">
-                    {{ currentLocale === 'en-US' ? 'Shorthand supported: enter' : '支持简写前缀：输入' }}
+                    {{ $t('支持简写前缀：输入') }}
                     <code class="mx-0.5 rounded bg-[#F2F3F5] px-1.5 py-0.5 font-mono text-[11px] text-[#4E5969]">172.16</code>
-                    {{ currentLocale === 'en-US' ? 'for' : '自动识别为' }} 172.16.0.0/16{{ currentLocale === 'en-US' ? ', or' : '，输入' }}
+                    {{ $t('自动识别为') }} 172.16.0.0/16{{ $t('，输入') }}
                     <code class="mx-0.5 rounded bg-[#F2F3F5] px-1.5 py-0.5 font-mono text-[11px] text-[#4E5969]">192.168.10</code>
-                    {{ currentLocale === 'en-US' ? 'for' : '自动识别为' }} 192.168.10.0/24{{ currentLocale === 'en-US' ? '.' : '。' }}
+                    {{ $t('自动识别为') }} 192.168.10.0/24{{ currentLocale === 'en-US' ? '.' : '。' }}
                   </div>
                 </div>
               </div>
@@ -424,13 +424,13 @@
                   >
                     <div class="font-medium">
                       <template v-if="compatStatus.running">
-                        ✓ 端口 {{ compatStatus.checkedPort }} 正常运行中（已发现 {{ compatStatus.peerCount }} 位兼容用户）
+                        {{ $t('✓ 端口 {port} 正常运行中（已发现 {n} 位兼容用户）', { port: compatStatus.checkedPort, n: compatStatus.peerCount }) }}
                       </template>
                       <template v-else-if="compatStatus.occupiedByOther">
-                        ✕ 端口 {{ compatStatus.checkedPort }} 被第三方程序占用，请点击“释放占用并恢复”
+                        {{ $t('✕ 端口 {port} 被第三方程序占用，请点击“释放占用并恢复”', { port: compatStatus.checkedPort }) }}
                       </template>
                       <template v-else>
-                        ⚠ 兼容模式未启动：{{ compatStatus.lastError || '请检查配置后保存或点击恢复' }}
+                        {{ $t('⚠ 兼容模式未启动：{err}', { err: compatStatus.lastError || $t('请检查配置后保存或点击恢复') }) }}
                       </template>
                     </div>
                     <div v-if="compatStatus.occupantInfo" class="font-mono text-[11px] opacity-85 break-all">
@@ -472,19 +472,19 @@
                         class="rounded px-2 py-0.5 font-mono text-[11px]"
                         :class="firewallDiag.localPorts.p2pHttp.running && firewallDiag.loopbackOk ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
                       >
-                        P2P TCP {{ firewallDiag.localPorts.p2pHttp.port }}: {{ firewallDiag.localPorts.p2pHttp.running && firewallDiag.loopbackOk ? '正常' : '异常' }}
+                        P2P TCP {{ firewallDiag.localPorts.p2pHttp.port }}: {{ firewallDiag.localPorts.p2pHttp.running && firewallDiag.loopbackOk ? $t('正常') : $t('异常') }}
                       </span>
                       <span
                         class="rounded px-2 py-0.5 font-mono text-[11px]"
                         :class="firewallDiag.localPorts.p2pUdp.running ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
                       >
-                        发现 UDP {{ firewallDiag.localPorts.p2pUdp.port }}: {{ firewallDiag.localPorts.p2pUdp.running ? '正常' : '未监听' }}
+                        {{ $t('发现 UDP') }} {{ firewallDiag.localPorts.p2pUdp.port }}: {{ firewallDiag.localPorts.p2pUdp.running ? $t('正常') : $t('未监听') }}
                       </span>
                       <span
                         class="rounded px-2 py-0.5 font-mono text-[11px]"
                         :class="firewallDiag.localPorts.compat.running ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
                       >
-                        兼容 {{ firewallDiag.localPorts.compat.port }}: {{ firewallDiag.localPorts.compat.running ? '正常' : '未运行' }}
+                        {{ $t('兼容') }} {{ firewallDiag.localPorts.compat.port }}: {{ firewallDiag.localPorts.compat.running ? $t('正常') : $t('未运行') }}
                       </span>
                     </div>
 
@@ -498,16 +498,16 @@
                       :class="firewallDiag.targetProbe.p2pReachable ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
                     >
                       <template v-if="firewallDiag.targetProbe.invalid">
-                        ✕ 目标 IP 格式不正确：{{ firewallDiag.targetProbe.ip }}
+                        {{ $t('✕ 目标 IP 格式不正确：{ip}', { ip: firewallDiag.targetProbe.ip }) }}
                       </template>
                       <template v-else-if="firewallDiag.targetProbe.p2pReachable">
-                        ✓ 已成功连通 {{ firewallDiag.targetProbe.ip }}:{{ firewallDiag.targetProbe.p2pPort }}，对方已加入联系人列表
+                        {{ $t('✓ 已成功连通 {ip}:{port}，对方已加入联系人列表', { ip: firewallDiag.targetProbe.ip, port: firewallDiag.targetProbe.p2pPort }) }}
                       </template>
                       <template v-else-if="!firewallDiag.targetProbe.inWhitelist">
-                        ⚠ {{ firewallDiag.targetProbe.ip }} 不在当前白名单网段内
+                        {{ $t('⚠ {ip} 不在当前白名单网段内', { ip: firewallDiag.targetProbe.ip }) }}
                       </template>
                       <template v-else>
-                        ✕ 无法连通 {{ firewallDiag.targetProbe.ip }}:{{ firewallDiag.targetProbe.p2pPort }}（TCP 探测超时或被拒，请确认对方已开启内网Link且双方防火墙已放行 {{ firewallDiag.localPorts.p2pHttp.port }}/TCP 与 {{ firewallDiag.localPorts.p2pUdp.port }}/UDP）
+                        {{ $t('✕ 无法连通 {ip}:{port}（TCP 探测超时或被拒，请确认对方已开启内网Link且双方防火墙已放行 {tcp}/TCP 与 {udp}/UDP）', { ip: firewallDiag.targetProbe.ip, port: firewallDiag.targetProbe.p2pPort, tcp: firewallDiag.localPorts.p2pHttp.port, udp: firewallDiag.localPorts.p2pUdp.port }) }}
                       </template>
                     </div>
 
@@ -519,7 +519,7 @@
                       <div class="font-mono text-[11px]">
                         {{ firewallDiag.unreachableHints.map((h) => `${h.ip}:${h.port}`).join('，') }}
                       </div>
-                      <div class="text-[11px]">通常是因为双方或网络防火墙只放行了 2425，拦截了 {{ firewallDiag.localPorts.p2pHttp.port }}/TCP。</div>
+                      <div class="text-[11px]">{{ $t('通常是因为双方或网络防火墙只放行了 2425，拦截了 {tcp}/TCP。', { tcp: firewallDiag.localPorts.p2pHttp.port }) }}</div>
                     </div>
 
                     <div v-if="firewallDiag.firewall.commands && firewallDiag.firewall.commands.length" class="pt-1 border-t border-[#F2F3F5] space-y-1">
@@ -744,9 +744,9 @@
                   <div class="flex items-center gap-2">
                     <div
                       class="flex-1 min-w-0 truncate rounded-[6px] bg-[#F7F8FA] px-3 py-1.5 font-mono text-[12px] text-[#4E5969]"
-                      :title="desktopCfg.autoSaveDir || '下载目录/NVV-Link'"
+                      :title="desktopCfg.autoSaveDir || $t('下载目录/NVV-Link')"
                     >
-                      {{ desktopCfg.autoSaveDir || '下载目录/NVV-Link' }}
+                      {{ desktopCfg.autoSaveDir || $t('下载目录/NVV-Link') }}
                     </div>
                     <button
                       type="button"
@@ -780,9 +780,9 @@
                   <div class="flex items-center gap-2">
                     <div
                       class="flex-1 min-w-0 truncate rounded-[6px] bg-[#F7F8FA] px-3 py-1.5 font-mono text-[12px] text-[#4E5969]"
-                      :title="desktopCfg.chatStoreDir || '系统默认用户数据目录'"
+                      :title="desktopCfg.chatStoreDir || $t('系统默认用户数据目录')"
                     >
-                      {{ desktopCfg.chatStoreDir || '系统默认用户数据目录' }}
+                      {{ desktopCfg.chatStoreDir || $t('系统默认用户数据目录') }}
                     </div>
                     <button
                       type="button"
@@ -820,10 +820,10 @@
                       <span v-else class="text-amber-700">{{ $t('未生成') }}</span>
                     </div>
                     <div v-if="chatStoreStatus.lastSave?.primaryError" class="text-rose-600 break-all">
-                      主目录写入错误：{{ chatStoreStatus.lastSave.primaryError }}
+                      {{ $t('主目录写入错误：') }}{{ chatStoreStatus.lastSave.primaryError }}
                     </div>
                     <div v-if="chatStoreStatus.lastSave?.fallbackError" class="text-rose-600 break-all">
-                      兜底目录写入错误：{{ chatStoreStatus.lastSave.fallbackError }}
+                      {{ $t('兜底目录写入错误：') }}{{ chatStoreStatus.lastSave.fallbackError }}
                     </div>
                   </div>
                 </div>
@@ -1005,7 +1005,7 @@
               >
                 <div class="flex items-center justify-between gap-2">
                   <span class="font-semibold text-amber-900">
-                    发现新版本 v{{ state.updateInfo.latestVersion }}（{{ state.updateInfo.source === 'gitee' ? 'Gitee' : 'GitHub' }}）
+                    {{ $t('发现新版本 v{v}（{source}）', { v: state.updateInfo.latestVersion, source: state.updateInfo.source === 'gitee' ? 'Gitee' : 'GitHub' }) }}
                   </span>
                   <div class="flex items-center gap-2">
                     <button
@@ -1053,7 +1053,7 @@
                         rel="noopener noreferrer"
                         class="inline-flex items-center gap-1 rounded-[6px] bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-700 hover:bg-amber-100 transition"
                       >
-                        ⭐ {{ currentLocale === 'en-US' ? 'Star' : '去 Star' }}
+                        ⭐ {{ $t('去 Star') }}
                       </a>
                       <a
                         href="https://github.com/moryHub/nvv-link/issues/new"
@@ -1061,7 +1061,7 @@
                         rel="noopener noreferrer"
                         class="inline-flex items-center gap-1 rounded-[6px] bg-[#EEF5FF] px-2.5 py-1 text-[11px] font-medium text-[#2F7CF6] hover:bg-[#DFEBFB] transition"
                       >
-                        💬 {{ currentLocale === 'en-US' ? 'Issue' : '提 Issue' }}
+                        💬 {{ $t('提 Issue') }}
                       </a>
                     </div>
                   </div>
@@ -1083,7 +1083,7 @@
                         rel="noopener noreferrer"
                         class="inline-flex items-center gap-1 rounded-[6px] bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-700 hover:bg-amber-100 transition"
                       >
-                        ⭐ {{ currentLocale === 'en-US' ? 'Star' : '去 Star' }}
+                        ⭐ {{ $t('去 Star') }}
                       </a>
                       <a
                         href="https://gitee.com/moryHub/nvv-link/issues/new"
@@ -1091,7 +1091,7 @@
                         rel="noopener noreferrer"
                         class="inline-flex items-center gap-1 rounded-[6px] bg-[#EEF5FF] px-2.5 py-1 text-[11px] font-medium text-[#2F7CF6] hover:bg-[#DFEBFB] transition"
                       >
-                        💬 {{ currentLocale === 'en-US' ? 'Issue' : '提 Issue' }}
+                        💬 {{ $t('提 Issue') }}
                       </a>
                     </div>
                   </div>
@@ -1138,7 +1138,7 @@
                     <span class="text-[14px] font-semibold text-[#1F2329]">{{ $t('导出日志') }}</span>
                     <span class="rounded bg-[#F7F8FA] border border-[#E5E6EB] px-2 py-0.5 text-[10.5px] text-[#8F959E]">
                       <template v-if="logSummary && logSummary.fileCount > 0">
-                        {{ currentLocale === 'en-US' ? `${logSummary.fileCount} days · ${formatBytes(logSummary.totalBytes)}` : `共 ${logSummary.fileCount} 天 · ${formatBytes(logSummary.totalBytes)}` }}
+                        {{ $t('共 {n} 天 · {size}', { n: logSummary.fileCount, size: formatBytes(logSummary.totalBytes) }) }}
                       </template>
                       <template v-else>{{ $t('暂无日志') }}</template>
                     </span>
@@ -1330,7 +1330,7 @@
                     class="w-full rounded-[6px] border border-[#DCDFE6] bg-white px-3 py-1.5 text-[13px] text-[#1F2329] focus:border-[#1677FF] focus:outline-none"
                   />
                   <div class="mt-1.5 text-[11.5px] text-[#8F959E]">
-                    {{ currentLocale === 'en-US' ? `Preview: Colleague nudged "${form.name || 'Me'}"${form.nudgeSuffix ? ` ${form.nudgeSuffix}` : ''}` : `预览：同事 拍了拍 “${form.name || '我'}”${form.nudgeSuffix ? ` ${form.nudgeSuffix}` : ''}` }}
+                    {{ currentLocale === 'en-US' ? `Preview: Colleague nudged "${form.name || 'Me'}"${form.nudgeSuffix ? ` ${form.nudgeSuffix}` : ''}` : (currentLocale === 'zh-TW' ? `預覽：同事 拍了拍 “${form.name || '我'}”${form.nudgeSuffix ? ` ${form.nudgeSuffix}` : ''}` : `预览：同事 拍了拍 “${form.name || '我'}”${form.nudgeSuffix ? ` ${form.nudgeSuffix}` : ''}`) }}
                   </div>
                 </div>
 

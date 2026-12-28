@@ -24,9 +24,9 @@
         <div class="truncate">
           <template v-if="msg.quote.isSticker">{{ $t('[自定义表情]') }}</template>
           <template v-else-if="msg.quote.msgType === 'image'">{{ $t('[图片]') }}</template>
-          <template v-else-if="msg.quote.msgType === 'mixed'">[图片] {{ formatEmojiPreviewText(msg.quote.content || '') }}</template>
-          <template v-else-if="msg.quote.msgType === 'forward'">[聊天记录] {{ msg.quote.forwardTitle || msg.quote.content || '' }}</template>
-          <template v-else-if="msg.quote.msgType === 'file'">[文件] {{ msg.quote.fileName }}</template>
+          <template v-else-if="msg.quote.msgType === 'mixed'">{{ $t('[图片]') }} {{ formatEmojiPreviewText(msg.quote.content || '') }}</template>
+          <template v-else-if="msg.quote.msgType === 'forward'">{{ $t('[聊天记录]') }} {{ msg.quote.forwardTitle || msg.quote.content || '' }}</template>
+          <template v-else-if="msg.quote.msgType === 'file'">{{ $t('[文件]') }} {{ msg.quote.fileName }}</template>
           <template v-else>{{ formatEmojiPreviewText(msg.quote.content) }}</template>
         </div>
       </div>
@@ -39,7 +39,7 @@
     >
       <div class="font-medium">{{ $t('当前版本过低，无法完整展示该消息内容或特效') }}</div>
       <div class="text-[11px] text-amber-700/90">
-        发送方版本要求：v{{ msg.minAppVersion }} · 当前版本：{{ state.currentUser.appVersion ? `v${state.currentUser.appVersion}` : '旧版本' }}，建议升级客户端。
+        {{ $t('发送方版本要求：v{req} · 当前版本：{cur}，建议升级客户端。', { req: msg.minAppVersion, cur: state.currentUser.appVersion ? `v${state.currentUser.appVersion}` : $t('旧版本') }) }}
       </div>
     </div>
 
@@ -68,7 +68,7 @@
   <div v-else-if="msg.msgType === 'image'" :class="msg.isSticker || String(msg.fileName || '').startsWith('sticker-') ? '' : 'py-0.5'">
     <img
       :src="msg.content"
-      :alt="msg.fileName || '图片'"
+      :alt="msg.fileName || $t('图片')"
       :class="
         msg.isSticker || String(msg.fileName || '').startsWith('sticker-')
           ? 'max-h-[160px] max-w-[160px] rounded-[6px] object-contain cursor-zoom-in bg-transparent'
@@ -86,7 +86,7 @@
         v-for="(img, idx) in msg.images"
         :key="idx"
         :src="img.content"
-        :alt="img.fileName || '图片'"
+        :alt="img.fileName || $t('图片')"
         :class="
           msg.images.length === 1
             ? 'max-h-[220px] max-w-[260px] rounded-[4px] object-contain cursor-zoom-in bg-white/60'
@@ -124,7 +124,7 @@
     @click.stop="state.viewingForwardMsg = msg"
   >
     <div class="truncate text-[13.5px] font-medium text-[#1F2329]">
-      {{ msg.forwardTitle || msg.content || '聊天记录' }}
+      {{ msg.forwardTitle || msg.content || $t('聊天记录') }}
     </div>
     <div class="mt-1.5 space-y-0.5 text-[11.5px] leading-[1.45] text-[#8F959E]">
       <div
@@ -132,11 +132,11 @@
         :key="idx"
         class="truncate"
       >
-        {{ item.senderName || '同事' }}：{{ formatForwardItemPreview(item) }}
+        {{ item.senderName || $t('同事') }}：{{ formatForwardItemPreview(item) }}
       </div>
     </div>
     <div class="mt-2 border-t border-[#F0F1F5] pt-1 text-[10.5px] text-[#BBBFC4]">
-      聊天记录（共 {{ (msg.forwardItems || []).length }} 条）
+      {{ $t('聊天记录（共 {n} 条）', { n: (msg.forwardItems || []).length }) }}
     </div>
   </div>
 
@@ -165,7 +165,7 @@
         v-if="msg.savedLocalPath && isElectron"
         type="button"
         class="flex h-7 w-7 shrink-0 items-center justify-center rounded hover:bg-[#EAEBEE] text-emerald-600 transition"
-        :title="`打开所在目录: ${msg.savedLocalPath}`"
+        :title="$t('打开所在目录: {path}', { path: msg.savedLocalPath })"
         @click="openSavedFolder"
       >
         <FolderCheck class="h-4 w-4" />

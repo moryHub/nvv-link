@@ -187,7 +187,7 @@
           </div>
 
           <div class="pt-0.5 text-center text-[11.5px] text-[#8F959E]">
-            {{ currentLocale === 'en-US' ? 'Air-gapped LAN? Copy URL and open in mobile browser to Star ⭐' : '内网环境无法直连外网？可复制链接用手机浏览器打开点亮 Star ⭐' }}
+            {{ $t('内网环境无法直连外网？可复制链接用手机浏览器打开点亮 Star ⭐') }}
           </div>
         </div>
 

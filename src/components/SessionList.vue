@@ -50,7 +50,7 @@
         v-if="searchContacts.length === 0 && searchGroups.length === 0 && searchMessages.length === 0"
         class="px-4 py-10 text-center text-[12px] text-[#8F959E]"
       >
-        未找到与“{{ trimmedSearchQuery }}”相关的联系人、群聊或消息
+        {{ $t('未找到与“{q}”相关的联系人、群聊或消息', { q: trimmedSearchQuery }) }}
       </div>
 
       <!-- Contacts -->
@@ -86,7 +86,7 @@
               </span>
             </div>
             <div class="truncate text-[11px] text-[#8F959E]">
-              {{ contact.dept || '内网部门' }}{{ contact.ip ? ` · ${contact.ip}` : '' }}
+              {{ contact.dept || $t('内网部门') }}{{ contact.ip ? ` · ${contact.ip}` : '' }}
             </div>
           </div>
         </div>
@@ -113,7 +113,7 @@
           <div class="min-w-0 flex-1">
             <div class="truncate text-[13px] font-medium text-[#1F2329]">{{ getSessionTitle(session) }}</div>
             <div class="truncate text-[11px] text-[#8F959E]">
-              {{ (session.memberIds || []).length }} 名成员
+              {{ $t('{n} 名成员', { n: (session.memberIds || []).length }) }}
             </div>
           </div>
         </div>
@@ -166,7 +166,7 @@
         />
         <div class="w-full max-w-[190px] space-y-1.5">
           <div class="flex items-center justify-between text-[11.5px] text-[#5C6B7F]">
-            <span class="truncate">{{ state.initStage || '正在初始化...' }}</span>
+            <span class="truncate">{{ $t(state.initStage || '正在初始化...') }}</span>
             <span class="font-mono shrink-0 ml-1">{{ state.initProgress || 0 }}%</span>
           </div>
           <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E6EB]">
@@ -178,7 +178,7 @@
           </div>
         </div>
         <div v-if="state.initTimedOut || state.initError" class="space-y-2 pt-1">
-          <div class="text-[11.5px] text-amber-700">{{ state.initError || '恢复超时' }}</div>
+          <div class="text-[11.5px] text-amber-700">{{ $t(state.initError || '恢复超时') }}</div>
           <div class="flex items-center justify-center gap-2">
             <button
               type="button"
@@ -286,7 +286,7 @@
                 v-if="session.hasMention && session.unreadCount > 0 && state.activeSessionId !== session.id"
                 class="text-[#FA5151] font-semibold mr-0.5"
               >
-                {{ session.mentionLabel || '[@所有人]' }}
+                {{ $t(session.mentionLabel || '[@所有人]') }}
               </span>
               <template v-if="state.activeSessionId !== session.id && state.draftsBySession[session.id]?.text?.trim()">
                 <span class="text-[#FA5151] font-medium mr-0.5">{{ $t('[草稿]') }}</span>{{ state.draftsBySession[session.id].text }}
@@ -373,7 +373,7 @@
                 <span class="text-[10.5px] text-emerald-600 shrink-0">{{ $t('在线') }}</span>
               </div>
               <div class="truncate text-[11.5px] text-[#8F959E]">
-                {{ contact.dept || '内网部门' }}
+                {{ contact.dept || $t('内网部门') }}
                 <span v-if="contact.ip" class="text-[#BBBFC4]"> · {{ contact.ip }}</span>
               </div>
             </div>
@@ -426,7 +426,7 @@
                 <span class="text-[10.5px] text-[#8F959E] shrink-0">{{ $t('离线') }}</span>
               </div>
               <div class="truncate text-[11.5px] text-[#8F959E]">
-                {{ contact.dept || '内网部门' }}
+                {{ contact.dept || $t('内网部门') }}
                 <span v-if="contact.ip" class="text-[#BBBFC4]"> · {{ contact.ip }}</span>
               </div>
             </div>

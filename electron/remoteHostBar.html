@@ -183,23 +183,25 @@
       window.remoteHostBarAPI?.onState((st) => {
         if (!st) return
         const isEn = st.language === 'en-US'
+        const isTw = st.language === 'zh-TW'
+        const pick = (zh, en, tw) => (isEn ? en : (isTw ? tw : zh))
         document.body.classList.toggle('expanded', Boolean(st.expanded))
         if (handleEl) {
-          handleEl.title = isEn ? 'Hover here to expand remote assist bar' : '鼠标移到此处展开远程协助控制条'
+          handleEl.title = pick('鼠标移到此处展开远程协助控制条', 'Hover here to expand remote assist bar', '滑鼠移到此處展開遠端協助控制列')
         }
-        sharePrefixEl.textContent = isEn ? 'Sharing screen with' : '正在共享屏幕给'
+        sharePrefixEl.textContent = pick('正在共享屏幕给', 'Sharing screen with', '正在分享螢幕給')
         if (st.peerName !== undefined) {
-          peerNameEl.textContent = st.peerName || (isEn ? 'Colleague' : '同事')
+          peerNameEl.textContent = st.peerName || pick('同事', 'Colleague', '同事')
         }
         const allow = Boolean(st.allowControl)
-        modeBadgeEl.textContent = allow ? (isEn ? 'Controllable' : '可控制') : (isEn ? 'View Only' : '仅观看')
-        toggleLabelEl.textContent = allow ? (isEn ? 'Pause Control' : '暂停控制') : (isEn ? 'Resume Control' : '恢复控制')
-        stopLabelEl.textContent = isEn ? 'End Assist' : '结束协助'
+        modeBadgeEl.textContent = allow ? pick('可控制', 'Controllable', '可控制') : pick('仅观看', 'View Only', '僅觀看')
+        toggleLabelEl.textContent = allow ? pick('暂停控制', 'Pause Control', '暫停控制') : pick('恢复控制', 'Resume Control', '恢復控制')
+        stopLabelEl.textContent = pick('结束协助', 'End Assist', '結束協助')
         const pinned = Boolean(st.pinned)
         pinBtn.classList.toggle('pinned', pinned)
         pinBtn.title = pinned
-          ? (isEn ? 'Pinned (click to unpin)' : '已钉住（点击取消，鼠标移开后自动收起）')
-          : (isEn ? 'Pin bar (keep expanded)' : '钉住控制条（保持展开）')
+          ? pick('已钉住（点击取消，鼠标移开后自动收起）', 'Pinned (click to unpin)', '已釘選（點擊取消，滑鼠移開後自動收合）')
+          : pick('钉住控制条（保持展开）', 'Pin bar (keep expanded)', '釘選控制列（保持展開）')
         measureAndReport()
       })
 

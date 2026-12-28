@@ -25,7 +25,7 @@
         <div class="border-b border-[#F2F3F5] bg-[#FAFBFD] px-5 py-2.5 text-[12px] text-[#5C6B7F] space-y-2">
           <div v-if="isMulti" class="flex items-center justify-between gap-2">
             <span class="text-[11px] text-[#8F959E]">
-              已选 {{ forwardMsgs.length }} 条消息
+              {{ $t('已选 {n} 条消息', { n: forwardMsgs.length }) }}
             </span>
             <div class="inline-flex rounded border border-[#E5E6EB] bg-white p-0.5 text-[11px]">
               <button
@@ -47,7 +47,7 @@
             </div>
           </div>
           <div v-if="isMulti" class="truncate text-[#1F2329] font-medium">
-            {{ localForwardMode === 'merged' ? `[聊天记录] ${mergedTitle}` : `将逐条发送 ${forwardMsgs.length} 条消息` }}
+            {{ localForwardMode === 'merged' ? `${$t('[聊天记录]')} ${mergedTitle}` : $t('将逐条发送 {n} 条消息', { n: forwardMsgs.length }) }}
           </div>
           <template v-else-if="singleMsg">
             <div class="mb-0.5 text-[11px] text-[#8F959E]">{{ $t('转发内容：') }}</div>
@@ -65,14 +65,14 @@
                 class="h-10 w-14 rounded border border-[#E5E6EB] object-cover shrink-0"
               />
               <span class="truncate text-[#1F2329]">
-                [{{ singleMsg.images?.length || 0 }}张图片] {{ singleMsg.content || '' }}
+                {{ $t('[{n}张图片]', { n: singleMsg.images?.length || 0 }) }} {{ singleMsg.content || '' }}
               </span>
             </div>
             <div v-else-if="singleMsg.msgType === 'forward'" class="truncate text-[#1F2329]">
-              [聊天记录] {{ singleMsg.forwardTitle || singleMsg.content || '' }}
+              {{ $t('[聊天记录]') }} {{ singleMsg.forwardTitle || singleMsg.content || '' }}
             </div>
             <div v-else-if="singleMsg.msgType === 'file'" class="truncate text-[#1F2329]">
-              [文件] {{ singleMsg.fileName || '未命名文件' }}
+              {{ $t('[文件]') }} {{ singleMsg.fileName || $t('未命名文件') }}
             </div>
             <div v-else class="line-clamp-2 text-[#1F2329] break-words">
               {{ singleMsg.content }}
@@ -182,7 +182,7 @@
           class="rounded-[4px] bg-[#2F7CF6] px-4 py-1.5 text-[13px] text-white hover:bg-[#246BE0] disabled:opacity-45"
           @click="confirmForward"
         >
-          {{ sending ? '转发中...' : `确定转发 (${selectedKeys.length})` }}
+          {{ sending ? $t('转发中...') : $t('确定转发 ({n})', { n: selectedKeys.length }) }}
         </button>
       </div>
     </div>

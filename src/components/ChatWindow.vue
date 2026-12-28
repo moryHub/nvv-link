@@ -79,7 +79,7 @@
             />
             <span class="inline-flex items-center gap-1 rounded bg-[#EAEBEE] px-1.5 py-0.5 text-[11px] text-[#646A73] shrink-0">
               <Building2 class="h-3 w-3 text-[#8F959E]" />
-              {{ peerContact?.dept || '内网同事' }}
+              {{ peerContact?.dept || $t('内网同事') }}
               <button
                 v-if="peerContact?.ip"
                 type="button"
@@ -192,7 +192,7 @@
           >
             <span class="font-medium text-[#1F2329]">{{ activeSession.pinnedMessage.senderName }}：</span>
             <span v-if="activeSession.pinnedMessage.msgType === 'image'">{{ $t('[图片]') }}</span>
-            <span v-else-if="activeSession.pinnedMessage.msgType === 'file'">[文件] {{ activeSession.pinnedMessage.fileName }}</span>
+            <span v-else-if="activeSession.pinnedMessage.msgType === 'file'">{{ $t('[文件]') }} {{ activeSession.pinnedMessage.fileName }}</span>
             <span v-else>{{ activeSession.pinnedMessage.content }}</span>
           </button>
           <button
@@ -245,7 +245,7 @@
             class="rounded-full border border-[#E5E6EB] bg-white px-3 py-1 text-[11.5px] text-[#2F7CF6] hover:bg-[#EEF5FF] transition shadow-sm"
             @click="loadOlderMessages"
           >
-            {{ olderMessagesRemainingCount > 0 ? `加载更早消息（还有 ${olderMessagesRemainingCount} 条）` : '加载更早消息' }}
+            {{ olderMessagesRemainingCount > 0 ? $t('加载更早消息（还有 {n} 条）', { n: olderMessagesRemainingCount }) : $t('加载更早消息') }}
           </button>
         </div>
         <template v-for="(msg, idx) in visibleMessages" :key="msg.id">
@@ -269,7 +269,7 @@
           >
             <span class="rounded px-2 py-0.5 text-[11.5px] text-[#8F959E]">
               <template v-if="msg.recalled">
-                {{ msg.senderId === state.currentUser.id ? '你撤回了一条消息' : `${msg.recalledBy || msg.senderName}撤回了一条消息` }}
+                {{ msg.senderId === state.currentUser.id ? $t('你撤回了一条消息') : $t('{name}撤回了一条消息', { name: msg.recalledBy || msg.senderName }) }}
                 <button
                   v-if="msg.senderId === state.currentUser.id && msg.msgType === 'text' && (msg.originalContent || msg.content)"
                   type="button"
@@ -280,10 +280,10 @@
                 </button>
               </template>
               <template v-else-if="msg.msgType === 'shake'">
-                ⚡ {{ currentLocale === 'en-US' ? `${msg.senderId === state.currentUser.id ? 'You' : getSenderDisplayName(msg)} sent a window shake` : `${msg.senderId === state.currentUser.id ? '你' : getSenderDisplayName(msg)} 发送了一个窗口抖动` }}
+                ⚡ {{ msg.senderId === state.currentUser.id ? $t('你 发送了一个窗口抖动') : $t('{name} 发送了一个窗口抖动', { name: getSenderDisplayName(msg) }) }}
               </template>
               <template v-else>
-                {{ msg.content }}
+                {{ translateSystemMessage(msg.content) }}
                 <button
                   v-if="canRecallNudge(msg)"
                   type="button"
@@ -406,7 +406,7 @@
                 type="button"
                 class="mb-1 shrink-0 text-[11px] leading-none transition cursor-pointer flex items-center"
                 :class="isGroupAllRead(msg) ? 'text-[#8F959E]' : 'text-[#2F7CF6] hover:underline font-medium'"
-                :title="getGroupReadCount(msg) === 0 ? '暂无成员已读，点击查看详情' : '点击查看已读/未读成员列表'"
+                :title="getGroupReadCount(msg) === 0 ? $t('暂无成员已读，点击查看详情') : $t('点击查看已读/未读成员列表')"
                 @click.stop="!multiSelectMode && openReadStatusPanel(msg)"
               >
                 <span
@@ -414,7 +414,7 @@
                   class="inline-block h-2.5 w-2.5 rounded-full border-[1.5px] border-[#2F7CF6]"
                 />
                 <template v-else>
-                  {{ isGroupAllRead(msg) ? $t('全部已读') : (currentLocale === 'en-US' ? `${getGroupReadCount(msg)} read` : `${getGroupReadCount(msg)}人已读`) }}
+                  {{ isGroupAllRead(msg) ? $t('全部已读') : $t('{n}人已读', { n: getGroupReadCount(msg) }) }}
                 </template>
               </button>
               <span
@@ -647,14 +647,14 @@
             <template v-else>
               <div class="mb-2 flex items-center justify-between">
                 <span class="text-[11px] font-medium text-[#8F959E]">
-                  {{ currentLocale === 'en-US' ? `Favorite Stickers (${state.favoriteStickers.length})` : `收藏表情 (${state.favoriteStickers.length})` }}
+                  {{ $t('收藏表情 ({n})', { n: state.favoriteStickers.length }) }}
                 </span>
                 <button
                   type="button"
                   class="rounded border border-[#2F7CF6] px-2 py-0.5 text-[11px] text-[#2F7CF6] hover:bg-[#EEF5FF]"
                   @click="stickerInputRef?.click()"
                 >
-                  {{ currentLocale === 'en-US' ? '+ Add Sticker' : '+ 添加表情' }}
+                  {{ $t('+ 添加表情') }}
                 </button>
                 <input
                   ref="stickerInputRef"
@@ -913,9 +913,9 @@
               class="h-6 w-6 shrink-0 rounded object-cover border border-[#E5E6EB]"
             />
             <div class="truncate">
-              <span class="font-medium text-[#1F2329]">引用 {{ getSenderDisplayName(replyingTo) }}：</span>
+              <span class="font-medium text-[#1F2329]">{{ $t('引用 {name}：', { name: getSenderDisplayName(replyingTo) }) }}</span>
               <span v-if="replyingTo.msgType === 'image'">{{ $t('[图片]') }}</span>
-              <span v-else-if="replyingTo.msgType === 'file'">[文件] {{ replyingTo.fileName }}</span>
+              <span v-else-if="replyingTo.msgType === 'file'">{{ $t('[文件]') }} {{ replyingTo.fileName }}</span>
               <span v-else>{{ replyingTo.content }}</span>
             </div>
           </div>
@@ -989,7 +989,7 @@
             >
               <FolderUp v-if="f.isFolder" class="h-3.5 w-3.5 shrink-0 text-[#2F7CF6]" />
               <FolderOpen v-else class="h-3.5 w-3.5 shrink-0 text-[#2F7CF6]" />
-              <span class="truncate">{{ f.isFolder ? `${f.folderName || f.fileName} (${f.fileCount}个文件)` : f.fileName }}</span>
+              <span class="truncate">{{ f.isFolder ? $t('{name} ({n}个文件)', { name: f.folderName || f.fileName, n: f.fileCount }) : f.fileName }}</span>
               <span class="shrink-0 text-[10.5px] text-[#8F959E]">({{ formatFileSize(f.fileSize) }})</span>
             </div>
 
@@ -1220,7 +1220,7 @@
               v-for="member in groupMembers"
               :key="member.id"
               class="flex items-center gap-2 px-3 py-1.5 hover:bg-[#EAEBEE] cursor-pointer transition-colors"
-              :title="member.id === state.currentUser.id ? '我自己' : '右键可发送消息、@TA 或拍一拍'"
+              :title="member.id === state.currentUser.id ? $t('我自己') : $t('右键可发送消息、@TA 或拍一拍')"
               @mouseenter="onMemberMouseEnter($event, member)"
               @mouseleave="onMemberMouseLeave"
               @dblclick="member.id !== state.currentUser.id && openOrCreateDm(member)"
@@ -1263,7 +1263,7 @@
                     class="text-[#2F7CF6] hover:underline"
                     @click="downloadGroupFile(activeSession.id, gf)"
                   >
-                    {{ gf.localPath ? '打开目录' : '下载' }}
+                    {{ gf.localPath ? $t('打开目录') : $t('下载') }}
                   </button>
                   <button
                     v-if="isGroupOwner || gf.uploaderId === state.currentUser.id"
@@ -1547,17 +1547,17 @@
             <span
               class="h-2 w-2 shrink-0 rounded-full"
               :class="avatarPopover.contact.online ? 'bg-[#07C160]' : 'bg-[#C9CDD4]'"
-              :title="avatarPopover.contact.online ? '在线' : '离线'"
+              :title="avatarPopover.contact.online ? $t('在线') : $t('离线')"
             />
           </div>
           <div v-if="state.contactRemarks?.[avatarPopover.contact.id]" class="truncate text-[11.5px] text-[#8F959E]">
             {{ $t('昵称：') }}{{ avatarPopover.contact.name }}
           </div>
           <div class="truncate text-[11.5px] text-[#8F959E]">
-            部门：{{ avatarPopover.contact.dept || '内网同事' }}
+            {{ $t('部门：') }}{{ avatarPopover.contact.dept || $t('内网同事') }}
           </div>
           <div class="truncate text-[11.5px] text-[#8F959E]">
-            IP：{{ avatarPopover.contact.ip || avatarPopover.contact.empId || '未知' }}
+            {{ $t('IP：') }}{{ avatarPopover.contact.ip || avatarPopover.contact.empId || $t('未知') }}
           </div>
         </div>
       </div>
@@ -1652,7 +1652,7 @@ const sessionScrollState = new Map()
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
-import { t, currentLocale } from '../utils/i18n'
+import { t, currentLocale, translateSystemMessage } from '../utils/i18n'
 import {
   Monitor,
   MonitorUp,

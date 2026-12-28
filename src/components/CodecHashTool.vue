@@ -95,7 +95,7 @@
         <input ref="fileInputRef" type="file" class="hidden" @change="onSelectFile" />
         <FileCheck2 class="h-7 w-7 text-[#2F7CF6]" />
         <p class="mt-2 text-[13px] font-medium text-[#1F2329]">
-          {{ fileInfo ? `${fileInfo.name}（${formatSize(fileInfo.size)}）` : '点击选择或拖拽本地文件到此计算校验值' }}
+          {{ fileInfo ? `${fileInfo.name}（${formatSize(fileInfo.size)}）` : $t('点击选择或拖拽本地文件到此计算校验值') }}
         </p>
         <p class="mt-0.5 text-[11.5px] text-[#8F959E]">
           {{ $t('纯本地计算 MD5 / SHA-1 / SHA-256 / SHA-512，不上传任何数据') }}
@@ -128,7 +128,7 @@
         >
           <span class="w-20 shrink-0 font-semibold text-[#5C6B7F]">{{ item.label }}</span>
           <span class="flex-1 font-mono text-[12px] text-[#1F2329] break-all">
-            {{ computingHash ? '计算中...' : (item.value || '-') }}
+            {{ computingHash ? $t('计算中...') : (item.value || '-') }}
           </span>
           <button
             v-if="item.value"
@@ -154,7 +154,7 @@
           class="shrink-0 rounded-[6px] px-2.5 py-1 text-[12px] font-medium"
           :class="expectedMatch ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'"
         >
-          {{ expectedMatch ? `✅ 与 ${expectedMatch} 一致` : '❌ 校验不一致' }}
+          {{ expectedMatch ? $t('✅ 与 {v} 一致', { v: expectedMatch }) : $t('❌ 校验不一致') }}
         </span>
       </div>
     </div>

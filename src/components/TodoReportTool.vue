@@ -55,7 +55,7 @@
           class="flex h-full flex-col items-center justify-center text-[#8F959E]"
         >
           <CheckSquare class="h-9 w-9 text-[#CBD5E1]" />
-          <p class="mt-2 text-[12.5px]">{{ filter === 'done' ? '今天还没有勾选完成的事项' : '暂无待办事项，保持专注' }}</p>
+          <p class="mt-2 text-[12.5px]">{{ filter === 'done' ? $t('今天还没有勾选完成的事项') : $t('暂无待办事项，保持专注') }}</p>
         </div>
 
         <div
@@ -81,7 +81,7 @@
 
           <div class="flex items-center gap-2 shrink-0">
             <span v-if="item.done && item.completedAt" class="text-[11px] text-[#BBBFC4]">
-              {{ formatHourMin(item.completedAt) }} 完成
+              {{ $t('{t} 完成', { t: formatHourMin(item.completedAt) }) }}
             </span>
             <button
               type="button"
@@ -160,10 +160,10 @@
           >
             <option value="">{{ $t('选择发送对象（同事/组长/群聊）') }}</option>
             <option v-for="c in sendableContacts" :key="c.id" :value="`contact:${c.id}`">
-              [同事] {{ getContactDisplayName(c) }}
+              {{ $t('[同事]') }} {{ getContactDisplayName(c) }}
             </option>
             <option v-for="g in groupSessions" :key="g.id" :value="`session:${g.id}`">
-              [群聊] {{ g.name }}
+              {{ $t('[群聊]') }} {{ g.name }}
             </option>
           </select>
         </div>

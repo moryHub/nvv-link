@@ -92,19 +92,19 @@
         v-if="jsonError"
         class="mb-2.5 flex items-center gap-2 rounded-[6px] border border-red-200 bg-red-50 px-3 py-1.5 text-[12px] text-red-700"
       >
-        <span>JSON 语法错误：{{ jsonError }}</span>
+        <span>{{ $t('JSON 语法错误：{err}', { err: jsonError }) }}</span>
       </div>
       <div
         v-else-if="jsonInput.trim()"
         class="mb-2.5 flex items-center gap-2 rounded-[6px] border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[12px] text-emerald-700"
       >
-        <span>JSON 格式有效（{{ jsonStats }}）</span>
+        <span>{{ $t('JSON 格式有效（{stats}）', { stats: jsonStats }) }}</span>
       </div>
 
       <textarea
         v-model="jsonInput"
         spellcheck="false"
-        placeholder='在此粘贴 JSON 内容，例如 {"name": "nvv-link", "port": 3001}'
+        :placeholder="$t('在此粘贴 JSON 内容，例如 {\x22name\x22: \x22nvv-link\x22, \x22port\x22: 3001}')"
         class="flex-1 w-full resize-none rounded-[8px] border border-[#E5E6EB] bg-[#FAFBFC] p-3.5 font-mono text-[12.5px] leading-[1.6] text-[#1F2329] placeholder:text-[#BBBFC4] focus:border-[#2F7CF6] focus:bg-white focus:outline-none"
         @input="validateJson"
       />
@@ -117,7 +117,7 @@
         <div class="flex flex-col min-h-0">
           <div class="mb-1 flex items-center justify-between text-[11.5px] text-[#8F959E]">
             <span>{{ $t('左侧（原文）') }}</span>
-            <span>{{ leftText.split(/\r?\n/).length }} 行</span>
+            <span>{{ $t('{n} 行', { n: leftText.split(/\r?\n/).length }) }}</span>
           </div>
           <textarea
             v-model="leftText"
@@ -129,7 +129,7 @@
         <div class="flex flex-col min-h-0">
           <div class="mb-1 flex items-center justify-between text-[11.5px] text-[#8F959E]">
             <span>{{ $t('右侧（新文）') }}</span>
-            <span>{{ rightText.split(/\r?\n/).length }} 行</span>
+            <span>{{ $t('{n} 行', { n: rightText.split(/\r?\n/).length }) }}</span>
           </div>
           <textarea
             v-model="rightText"
@@ -144,9 +144,9 @@
       <div class="flex items-center justify-between border-y border-[#EBEEF5] bg-[#F7F8FA] px-4 py-1.5 text-[11.5px] text-[#5C6B7F]">
         <span>{{ $t('对比结果') }}</span>
         <div class="flex items-center gap-3">
-          <span class="text-emerald-600">+{{ diffSummary.added }} 新增</span>
-          <span class="text-red-600">-{{ diffSummary.removed }} 删除</span>
-          <span>{{ diffSummary.same }} 相同</span>
+          <span class="text-emerald-600">{{ $t('+{n} 新增', { n: diffSummary.added }) }}</span>
+          <span class="text-red-600">{{ $t('-{n} 删除', { n: diffSummary.removed }) }}</span>
+          <span>{{ $t('{n} 相同', { n: diffSummary.same }) }}</span>
         </div>
       </div>
 

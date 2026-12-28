@@ -10,7 +10,7 @@
 
       <h3 class="text-[16px] font-semibold text-[#1F2329]">{{ $t('界面已锁定') }}</h3>
       <p class="mt-1 text-[12px] text-[#8F959E]">
-        {{ state.currentUser.name }} · 请输入解锁密码继续使用
+        {{ $t('{name} · 请输入解锁密码继续使用', { name: state.currentUser.name }) }}
       </p>
 
       <div class="mt-4 space-y-3">

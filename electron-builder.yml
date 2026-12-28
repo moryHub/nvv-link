@@ -34,6 +34,7 @@ buildDependenciesFromSource: false
 removePackageScripts: true
 electronLanguages:
   - zh-CN
+  - zh-TW
   - en-US
 
 linux:

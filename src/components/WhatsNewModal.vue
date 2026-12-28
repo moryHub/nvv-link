@@ -32,7 +32,7 @@
             </div>
             <div class="truncate text-[11.5px] text-[#8F959E]">
               <template v-if="matched && matched.version !== normalizedCurrent">
-                {{ currentLocale === 'en-US' ? `Current v${normalizedCurrent} · Release notes v${matched.version}` : `当前版本 v${normalizedCurrent} · 对应更新说明 v${matched.version}` }}
+                {{ $t('当前版本 v{cur} · 对应更新说明 v{ver}', { cur: normalizedCurrent, ver: matched.version }) }}
               </template>
               <template v-else>
                 {{ $t('新版本特性与更新说明') }}
@@ -55,7 +55,7 @@
         <div class="rounded-[8px] border border-[#E5E6EB] bg-[#F7F8FA] p-4">
           <ReleaseNotesView
             :notes="matched?.content || ''"
-            fallback="欢迎使用新版本内网Link！本次更新包含体验优化与稳定性提升。"
+            :fallback="$t('欢迎使用新版本内网Link！本次更新包含体验优化与稳定性提升。')"
           />
         </div>
       </div>

@@ -9,7 +9,7 @@
         <button
           type="button"
           class="relative block rounded-[4px] ring-1 ring-black/10 hover:opacity-90 transition cursor-pointer"
-          :title="`${state.currentUser.name} (${statusLabel}) - 点击修改状态`"
+          :title="$t('{name} ({status}) - 点击修改状态', { name: state.currentUser.name, status: statusLabel })"
           @click="showProfilePopover = !showProfilePopover"
         >
           <Avatar
@@ -41,7 +41,7 @@
                 {{ state.currentUser.name }}
               </div>
               <div class="text-[12px] text-[#8F959E] truncate">
-                {{ state.currentUser.dept }} · {{ state.currentUser.empId || '内网终端' }}
+                {{ state.currentUser.dept }} · {{ state.currentUser.empId || $t('内网终端') }}
               </div>
             </div>
           </div>

@@ -7,7 +7,7 @@ import { isVersionOlderThan } from '../utils/version'
 import { applyThemeMode, getStoredThemeMode, normalizeThemeMode } from '../utils/theme'
 import { formatEmojiPreviewText } from '../utils/colorEmojis'
 import { formatBackupStamp } from '../utils/time'
-import { t, translateToast, currentLocale } from '../utils/i18n'
+import { t, translateToast, translateSystemMessage, currentLocale } from '../utils/i18n'
 
 const STORAGE_KEYS = {
   PROFILE: 'nvv_profile_v2',
@@ -344,7 +344,7 @@ function deduplicateDmSessions() {
 function getSessionTitle(session) {
   if (!session) return ''
   if (session.type === 'group') {
-    return session.name || '内网群聊'
+    return session.name || t('内网群聊')
   }
   const peer = getPeerForDm(session)
   if (peer) return getContactDisplayName(peer)
@@ -352,16 +352,18 @@ function getSessionTitle(session) {
   if (peerId && state.contactRemarks?.[peerId]) {
     return state.contactRemarks[peerId]
   }
-  return session.name || '内网同事'
+  return session.name || t('内网同事')
 }
 
 function getSenderDisplayName(msg) {
   if (!msg) return ''
   if (msg.senderId === state.currentUser.id) {
-    return `${state.currentUser.name} (我)`
+    return currentLocale.value === 'en-US'
+      ? `${state.currentUser.name} (Me)`
+      : `${state.currentUser.name} (我)`
   }
   const contact = getContactById(msg.senderId)
-  return getContactDisplayName(contact || msg.senderId, msg.senderName || '内网同事')
+  return getContactDisplayName(contact || msg.senderId, msg.senderName || t('内网同事'))
 }
 
 function getSessionMessages(sessionId) {
@@ -375,39 +377,39 @@ function getLastMessage(sessionId) {
 
 function getMessagePreview(msg, session) {
   if (!msg) return ''
+  const isEn = currentLocale.value === 'en-US'
+  const isTw = currentLocale.value === 'zh-TW'
   if (msg.recalled) {
-    return msg.senderId === state.currentUser.id
-      ? '你撤回了一条消息'
-      : `${msg.recalledBy || getSenderDisplayName(msg)}撤回了一条消息`
+    if (msg.senderId === state.currentUser.id) {
+      return t('你撤回了一条消息')
+    }
+    const who = msg.recalledBy || getSenderDisplayName(msg)
+    return isEn ? `${who} recalled a message` : (isTw ? `${who}撤回了一條訊息` : `${who}撤回了一条消息`)
   }
   if (msg.msgType === 'system') {
-    const txt = String(msg.content || '')
-    if (currentLocale.value === 'en-US' && txt.endsWith(' 发起了群聊')) {
-      return `${txt.slice(0, -' 发起了群聊'.length)} started a group chat`
-    }
-    return txt
+    return translateSystemMessage(msg.content)
   }
   if (msg.msgType === 'shake') {
-    const who = msg.senderId === state.currentUser.id ? (currentLocale.value === 'en-US' ? 'You' : '你') : getSenderDisplayName(msg)
-    return currentLocale.value === 'en-US' ? `${who} sent a window shake` : `${who} 发送了窗口抖动`
+    const who = msg.senderId === state.currentUser.id ? (isEn ? 'You' : '你') : getSenderDisplayName(msg)
+    return isEn ? `${who} sent a window shake` : (isTw ? `${who} 發送了視窗抖動` : `${who} 发送了窗口抖动`)
   }
   const prefix =
     session?.type === 'group' && msg.senderId !== state.currentUser.id
       ? `${getSenderDisplayName(msg)}: `
       : ''
-  if (msg.isSticker) return `${prefix}[自定义表情]`
-  if (msg.msgType === 'image') return `${prefix}[图片]`
+  if (msg.isSticker) return `${prefix}${isEn ? '[Sticker]' : (isTw ? '[自訂貼圖]' : '[自定义表情]')}`
+  if (msg.msgType === 'image') return `${prefix}${isEn ? '[Image]' : (isTw ? '[圖片]' : '[图片]')}`
   if (msg.msgType === 'mixed') {
     const count = Array.isArray(msg.images) ? msg.images.length : 0
-    const imgTag = count > 1 ? `[${count}张图片]` : '[图片]'
+    const imgTag = count > 1 ? (isEn ? `[${count} Images]` : (isTw ? `[${count}張圖片]` : `[${count}张图片]`)) : (isEn ? '[Image]' : (isTw ? '[圖片]' : '[图片]'))
     const textPreview = msg.content ? formatEmojiPreviewText(msg.content) : ''
     return textPreview ? `${prefix}${imgTag} ${textPreview}` : `${prefix}${imgTag}`
   }
   if (msg.msgType === 'file') {
     const textPreview = msg.content ? ` ${formatEmojiPreviewText(msg.content)}` : ''
-    return `${prefix}[文件] ${msg.fileName || ''}${textPreview}`
+    return `${prefix}${isEn ? '[File]' : (isTw ? '[檔案]' : '[文件]')} ${msg.fileName || ''}${textPreview}`
   }
-  if (msg.msgType === 'forward') return `${prefix}[聊天记录] ${msg.forwardTitle || msg.content || ''}`
+  if (msg.msgType === 'forward') return `${prefix}${isEn ? '[Chat History]' : (isTw ? '[聊天記錄]' : '[聊天记录]')} ${msg.forwardTitle || msg.content || ''}`
   return `${prefix}${formatEmojiPreviewText(msg.content)}`
 }
 
@@ -1143,7 +1145,7 @@ function handleIncomingMessage(msg) {
           state.pendingNudgeBySession[msg.sessionId] = state.currentUser.id
         }
         if (typeof window !== 'undefined' && window.electronAPI?.triggerScreenCrack) {
-          window.electronAPI.triggerScreenCrack(msg.content)
+          window.electronAPI.triggerScreenCrack(translateSystemMessage(msg.content))
         }
       }
     }
@@ -3715,7 +3717,7 @@ const unreadTrayPayload = computed(() => {
         sessionId: s.id,
         title: getSessionTitle(s),
         count: s.unreadCount || 0,
-        preview: last ? getMessagePreview(last, s) : '新消息',
+        preview: last ? getMessagePreview(last, s) : t('新消息'),
         avatar: peer?.avatar || '',
         avatarColor: peer?.avatarColor || s.avatarColor || '#2F7CF6',
         isGroup: s.type === 'group'
