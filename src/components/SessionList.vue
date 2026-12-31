@@ -1,6 +1,6 @@
 <template>
   <section
-    class="relative flex h-full shrink-0 flex-col border-r border-[#E5E6EB] bg-[#F5F6F7] select-none"
+    class="relative flex h-full shrink-0 flex-col border-r border-[#E5E6EB] bg-[#F5F6F7] select-none max-w-[35vw]"
     :style="{ width: `${sessionListWidth}px` }"
     @click="closeSessionMenu"
   >

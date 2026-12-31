@@ -71,8 +71,8 @@
       :alt="msg.fileName || $t('图片')"
       :class="
         msg.isSticker || String(msg.fileName || '').startsWith('sticker-')
-          ? 'max-h-[160px] max-w-[160px] rounded-[6px] object-contain cursor-zoom-in bg-transparent'
-          : 'max-h-[220px] max-w-[260px] rounded-[4px] object-contain cursor-zoom-in bg-white/60'
+          ? 'max-h-[160px] max-w-[min(160px,100%)] rounded-[6px] object-contain cursor-zoom-in bg-transparent'
+          : 'max-h-[220px] max-w-[min(260px,100%)] rounded-[4px] object-contain cursor-zoom-in bg-white/60'
       "
       @click="$emit('preview-image', msg.content)"
       @contextmenu.prevent.stop="$emit('image-contextmenu', { event: $event, msg, imageUrl: msg.content, fileName: msg.fileName || 'image.png' })"
@@ -89,7 +89,7 @@
         :alt="img.fileName || $t('图片')"
         :class="
           msg.images.length === 1
-            ? 'max-h-[220px] max-w-[260px] rounded-[4px] object-contain cursor-zoom-in bg-white/60'
+            ? 'max-h-[220px] max-w-[min(260px,100%)] rounded-[4px] object-contain cursor-zoom-in bg-white/60'
             : 'h-[112px] w-[112px] rounded-[4px] object-cover cursor-zoom-in bg-white/60 border border-black/5'
         "
         @click="$emit('preview-image', img.content)"
@@ -120,7 +120,7 @@
   <!-- Merged Forward Chat History Card (WeChat Style) -->
   <div
     v-else-if="msg.msgType === 'forward'"
-    class="nvv-msg-forward-card min-w-[230px] max-w-[280px] rounded-[5px] border border-black/10 bg-white/95 px-3 py-2.5 cursor-pointer hover:bg-white transition"
+    class="nvv-msg-forward-card w-full min-w-0 max-w-[280px] rounded-[5px] border border-black/10 bg-white/95 px-3 py-2.5 cursor-pointer hover:bg-white transition"
     @click.stop="state.viewingForwardMsg = msg"
   >
     <div class="truncate text-[13.5px] font-medium text-[#1F2329]">
@@ -142,7 +142,7 @@
 
   <!-- File Card Message -->
   <div v-else-if="msg.msgType === 'file'" class="space-y-1.5">
-    <div class="nvv-msg-file-card flex min-w-[220px] max-w-[280px] items-center gap-3 rounded-[4px] bg-white/85 p-2.5 border border-black/5">
+    <div class="nvv-msg-file-card flex w-full min-w-0 max-w-[280px] items-center gap-3 rounded-[4px] bg-white/85 p-2.5 border border-black/5">
       <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-[#EEF5FF] text-[#2F7CF6]">
         <FileText class="h-5 w-5" />
       </div>
@@ -226,7 +226,7 @@ const props = defineProps({
 
 defineEmits(['preview-image', 'jump-to-message', 'image-contextmenu'])
 
-const { state, showToast, persistAll } = useImStore()
+const { state, showToast, persistAll, getContactById } = useImStore()
 const isElectron = typeof window !== 'undefined' && !!window.electronAPI?.isElectron
 const downloadingPending = ref(false)
 
@@ -277,9 +277,10 @@ async function handleDownloadPending() {
   if (downloadingPending.value || !window.electronAPI?.downloadPendingFile) return
   downloadingPending.value = true
   try {
+    const latestSender = props.msg.senderId ? getContactById(props.msg.senderId) : null
     const res = await window.electronAPI.downloadPendingFile({
-      senderIp: props.msg.senderIp,
-      senderPort: props.msg.senderPort || 3001,
+      senderIp: latestSender?.ip || props.msg.senderIp,
+      senderPort: latestSender?.port || props.msg.senderPort || 3001,
       p2pFileId: props.msg.p2pFileId,
       fileName: props.msg.fileName,
       senderName: props.msg.senderName,

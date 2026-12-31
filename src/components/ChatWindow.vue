@@ -175,7 +175,7 @@
       <!-- Body: Left Chat Column (Messages + Input) + Full-Height Right Sidebar -->
       <div class="flex flex-1 min-h-0 overflow-hidden">
         <!-- Left Chat Column (exact same width as DM) -->
-        <div class="relative flex flex-1 min-w-0 flex-col">
+        <div class="relative flex flex-1 min-w-[260px] flex-col">
           <!-- Middle Area: Message Stream -->
           <div class="relative flex flex-1 min-h-0">
         <!-- Group Pinned Message Bar -->
@@ -232,13 +232,13 @@
         <div class="relative flex-1 min-h-0 flex flex-col">
           <div
             ref="messageContainerRef"
-            class="flex-1 overflow-y-auto px-6 py-4 min-w-0"
+            class="flex-1 overflow-y-auto overflow-x-hidden px-5 py-4 min-w-0"
             @scroll="onMessageScroll"
             @wheel.passive="onUserScrollIntent"
             @pointerdown="onUserScrollIntent"
             @click="closeOverlays"
           >
-            <div ref="messageListContentRef" class="space-y-3">
+            <div ref="messageListContentRef" class="space-y-3 min-w-0">
         <div v-if="hasOlderMessages" class="flex justify-center pb-1">
           <button
             type="button"
@@ -322,6 +322,7 @@
               </span>
             </div>
             <div
+              class="shrink-0"
               :class="nudgedUserId === msg.senderId ? 'nudge-shake' : ''"
               @click.stop="!multiSelectMode && handleAvatarClick($event, msg)"
               @dblclick.stop="!multiSelectMode && handleAvatarDblClick(msg)"
@@ -371,7 +372,7 @@
             :id="'msg-' + msg.id"
             data-msg-item="true"
             :data-msg-id="msg.id"
-            class="flex w-full items-start justify-end gap-2.5 rounded-lg p-1 -m-1 transition"
+            class="flex w-full min-w-0 items-start justify-end gap-2.5 rounded-lg p-1 -m-1 transition"
             :class="[
               highlightedMsgId === msg.id ? 'ring-2 ring-[#2F7CF6] bg-[#EEF5FF]/70' : '',
               multiSelectMode ? 'cursor-pointer hover:bg-[#EAEBEE]/60' : ''
@@ -451,6 +452,7 @@
               :color="state.currentUser.avatarColor"
               :avatar="state.currentUser.avatar"
               :size="36"
+              class="shrink-0"
               :class="nudgedUserId === state.currentUser.id ? 'nudge-shake' : ''"
             />
           </div>
@@ -1030,7 +1032,7 @@
         <!-- Full-Height Group Right Sidebar (Announcement & Members, top to bottom) -->
         <aside
           v-if="activeSession.type === 'group' && !readStatusMsg"
-          class="relative flex shrink-0 flex-col border-l border-[#E5E6EB] bg-[#F7F8FA] select-none"
+          class="relative flex shrink-0 flex-col border-l border-[#E5E6EB] bg-[#F7F8FA] select-none max-w-[36%]"
           :style="{ width: `${groupSidebarWidth}px` }"
         >
           <!-- Left-edge Resize Handle -->

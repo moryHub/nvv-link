@@ -366,14 +366,73 @@ function getServerDataDir() {
   return path.join(app.getPath('userData'), 'server-data')
 }
 
-function loadDesktopConfig() {
-  try {
-    const file = getConfigFilePath()
-    if (fs.existsSync(file)) {
-      const parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
-      desktopConfig = { ...DEFAULT_DESKTOP_CONFIG, ...parsed }
+function getConfigBackupFiles() {
+  const dirs = [
+    app.getPath('userData'),
+    desktopConfig.chatStoreDir || process.env.NVV_DATA_DIR || '',
+    getDefaultChatStoreDir(),
+    path.join(os.homedir(), 'Documents', 'NVV-Link'),
+    path.join(os.homedir(), '文档', 'NVV-Link')
+  ]
+  const uniqueDirs = Array.from(new Set(dirs.filter(Boolean).map((d) => path.resolve(d))))
+  return uniqueDirs.map((d) => path.join(d, 'desktop-config.json'))
+}
+
+function writeDesktopConfigFiles() {
+  const serialized = JSON.stringify(desktopConfig, null, 2)
+  const files = getConfigBackupFiles()
+  for (const file of files) {
+    try {
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      fs.writeFileSync(file, serialized, 'utf8')
+    } catch (err) {
+      console.warn(`[Config] Failed to save ${file}:`, err.message)
     }
-  } catch {
+  }
+}
+
+function loadDesktopConfig() {
+  const primaryFile = path.resolve(getConfigFilePath())
+  let bestParsed = null
+  let bestSource = ''
+  let bestTs = -1
+
+  const scannedSet = new Set()
+  const scanQueue = getConfigBackupFiles()
+  while (scanQueue.length > 0) {
+    const file = path.resolve(scanQueue.shift())
+    if (scannedSet.has(file)) continue
+    scannedSet.add(file)
+    try {
+      if (!fs.existsSync(file)) continue
+      const parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
+      if (!parsed || typeof parsed !== 'object') continue
+      if (parsed.chatStoreDir) {
+        const customCfgFile = path.resolve(path.join(String(parsed.chatStoreDir), 'desktop-config.json'))
+        if (!scannedSet.has(customCfgFile)) scanQueue.push(customCfgFile)
+      }
+      const stat = fs.statSync(file)
+      const explicitTs = Number(parsed.configUpdatedAt) || 0
+      const ts = explicitTs > 0 ? explicitTs : (stat.mtimeMs || 0)
+      const bestHasExplicit = Boolean(bestParsed && Number(bestParsed.configUpdatedAt) > 0)
+      const currHasExplicit = explicitTs > 0
+      if (
+        !bestParsed ||
+        (currHasExplicit && !bestHasExplicit) ||
+        (currHasExplicit === bestHasExplicit && ts > bestTs)
+      ) {
+        bestParsed = parsed
+        bestSource = file
+        bestTs = ts
+      }
+    } catch {
+      // ignore corrupted candidate
+    }
+  }
+
+  if (bestParsed) {
+    desktopConfig = { ...DEFAULT_DESKTOP_CONFIG, ...bestParsed }
+  } else {
     desktopConfig = { ...DEFAULT_DESKTOP_CONFIG }
   }
   if (!desktopConfig.autoSaveDir) {
@@ -382,11 +441,19 @@ function loadDesktopConfig() {
   if (!desktopConfig.chatStoreDir) {
     desktopConfig.chatStoreDir = process.env.NVV_DATA_DIR || getDefaultChatStoreDir()
   }
+
+  // Mirror restored/existing config to userData and persistent Documents/NVV-Link backup
+  const persistentBackup = path.resolve(path.join(getDefaultChatStoreDir(), 'desktop-config.json'))
+  if (bestParsed && (bestSource !== primaryFile || !fs.existsSync(persistentBackup))) {
+    writeDesktopConfigFiles()
+  }
 }
 
-async function saveDesktopConfig(nextConfig) {
+async function saveDesktopConfig(nextConfig = null) {
   const prevChatStoreDir = getChatStoreDir()
-  desktopConfig = { ...desktopConfig, ...nextConfig }
+  if (nextConfig && typeof nextConfig === 'object') {
+    desktopConfig = { ...desktopConfig, ...nextConfig, configUpdatedAt: Date.now() }
+  }
   if (!desktopConfig.autoSaveDir) {
     desktopConfig.autoSaveDir = getDefaultSaveDir()
   }
@@ -420,12 +487,7 @@ async function saveDesktopConfig(nextConfig) {
       console.warn('[ChatStore] Migration warning:', err.message)
     }
   }
-  try {
-    fs.mkdirSync(app.getPath('userData'), { recursive: true })
-    fs.writeFileSync(getConfigFilePath(), JSON.stringify(desktopConfig, null, 2), 'utf8')
-  } catch (err) {
-    console.error('[Config] Failed to save desktop config:', err.message)
-  }
+  writeDesktopConfigFiles()
 
   registerGlobalHotkeys()
   if (remoteHostBarWindow && !remoteHostBarWindow.isDestroyed() && !remoteHostBarWindow.webContents.isLoading()) {
@@ -833,7 +895,7 @@ function openChatPopoutWindow(payload = {}) {
   const win = new BrowserWindow({
     width: 820,
     height: 660,
-    minWidth: 500,
+    minWidth: 580,
     minHeight: 420,
     frame: false,
     titleBarStyle: 'hidden',
@@ -1509,7 +1571,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1060,
     height: 700,
-    minWidth: 820,
+    minWidth: 900,
     minHeight: 560,
     frame: false,
     titleBarStyle: 'hidden',
@@ -2094,7 +2156,8 @@ if (!gotLock) {
           autoAcceptMaxMB: desktopConfig.autoAcceptMaxMB,
           blockDangerousAutoAccept: desktopConfig.blockDangerousAutoAccept,
           autoSaveDir: desktopConfig.autoSaveDir,
-          groupFilesIndexPath: path.join(app.getPath('userData'), 'group-files.json')
+          groupFilesIndexPath: path.join(app.getPath('userData'), 'group-files.json'),
+          p2pFilesIndexPath: path.join(app.getPath('userData'), 'p2p-files.json')
         },
         onPeersChange: () => emitMergedPeers(),
         onIncomingEvent: (eventPayload) => {
@@ -2117,7 +2180,8 @@ if (!gotLock) {
           autoAcceptMaxMB: desktopConfig.autoAcceptMaxMB,
           blockDangerousAutoAccept: desktopConfig.blockDangerousAutoAccept,
           autoSaveDir: desktopConfig.autoSaveDir,
-          groupFilesIndexPath: path.join(app.getPath('userData'), 'group-files.json')
+          groupFilesIndexPath: path.join(app.getPath('userData'), 'group-files.json'),
+          p2pFilesIndexPath: path.join(app.getPath('userData'), 'p2p-files.json')
         },
         onPeersChange: () => emitMergedPeers(),
         onIncomingMessage: (msg) => {
@@ -3259,12 +3323,22 @@ ipcMain.handle('lan:send-event', async (_event, { targetUserIds = [], eventPaylo
       ? chatStorageV2.hydrateObjectMediaClone(eventPayload, getChatStoreScanDirs())
       : eventPayload
   let deliveredCount = 0
+  let deferredReasons = []
+  let lastError = ''
+  let lastErrorCode = ''
   if (lanTargets.length > 0) {
     const res =
       outboundPayload?.type === 'message:new' && outboundPayload.data?.filePath
         ? await lanP2p.sendFileToPeers(lanTargets, outboundPayload.data.filePath, outboundPayload.data)
         : await lanP2p.sendEventToPeers(lanTargets, outboundPayload)
     if (res?.deliveredCount) deliveredCount += res.deliveredCount
+    if (Array.isArray(res?.deferredReasons) && res.deferredReasons.length > 0) {
+      deferredReasons = res.deferredReasons
+    }
+    if (!res?.ok && res?.error) {
+      lastError = res.error
+      lastErrorCode = res.code || ''
+    }
   }
   if (ipmsgTargets.length > 0 && outboundPayload?.type === 'message:new') {
     for (const ip of ipmsgTargets) {
@@ -3273,7 +3347,12 @@ ipcMain.handle('lan:send-event', async (_event, { targetUserIds = [], eventPaylo
       }
     }
   }
-  return { ok: deliveredCount > 0, deliveredCount }
+  return {
+    ok: deliveredCount > 0,
+    deliveredCount,
+    deferredReasons,
+    ...(deliveredCount === 0 && lastError ? { error: lastError, code: lastErrorCode } : {})
+  }
 })
 ipcMain.handle('lan:register-group-file', (_event, payload) => {
   return lanP2p.registerGroupFile(payload || {})

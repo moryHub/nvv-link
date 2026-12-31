@@ -1388,7 +1388,18 @@ const EN_DICT = {
   '共 {n} 天 · {size}': '{n} days · {size}',
   '当前版本 v{cur} · 对应更新说明 v{ver}': 'Current v{cur} · Release notes v{ver}',
   '，输入': ', or',
-  '内网环境无法直连外网？可复制链接用手机浏览器打开点亮 Star ⭐': 'Air-gapped LAN? Copy URL and open in mobile browser to Star ⭐'
+  '内网环境无法直连外网？可复制链接用手机浏览器打开点亮 Star ⭐': 'Air-gapped LAN? Copy URL and open in mobile browser to Star ⭐',
+  '文件已送达，对方已拦截自动接收，需对方手动下载': 'Delivered; peer blocked auto-accept (manual download required)',
+  '文件已送达，超出对方自动接收大小限制，需对方手动下载': 'Delivered; exceeds peer auto-accept size limit (manual download required)',
+  '文件已送达，对方未开启自动接收，需对方手动下载': 'Delivered; peer disabled auto-accept (manual download required)',
+  '对方已删除或移动原文件，无法下载': 'Sender deleted or moved the source file; unable to download',
+  '该文件分享已失效或原文件已被清理，请联系对方重发': 'File share expired or cleaned up; please ask the sender to resend',
+  '无权下载该文件（IP 不在对方允许列表或白名单内）': 'Not authorized to download this file (IP not allowed)',
+  '对方当前不在线或网络不可达，无法下载': 'Peer is offline or unreachable; unable to download',
+  '下载超时，请确认网络通畅后重试': 'Download timed out; check network and retry',
+  '下载中断，对方可能已取消或离线，请重试': 'Download interrupted; peer may have canceled or gone offline',
+  '下载不完整，对方可能已取消或断开连接，请重试': 'Download incomplete; peer may have canceled or disconnected',
+  '本地原文件已移动或删除，无法重发': 'Local source file was moved or deleted; cannot resend'
 }
 
 // Traditional Chinese (zh-TW) phrase overrides (applied before single-char S2T map)
@@ -1582,6 +1593,9 @@ const TOAST_PATTERNS = [
   [/^无法连接上传方[:：]\s*(.+)$/, (m) => `Cannot connect to uploader: ${m[1]}`],
   [/^无法连接发送方[:：]\s*(.+)$/, (m) => `Cannot connect to sender: ${m[1]}`],
   [/^下载失败（HTTP\s*(\d+)），请确认(?:上传方|发送方)在线$/, (m) => `Download failed (HTTP ${m[1]}), ensure peer is online`],
+  [/^无法连接对方[:：]\s*(.+)$/, (m) => `Cannot connect to peer: ${m[1]}`],
+  [/^下载中断[:：]\s*(.+)$/, (m) => `Download interrupted: ${m[1]}`],
+  [/^下载失败（HTTP\s*(\d+)）$/, (m) => `Download failed (HTTP ${m[1]})`],
   [/^打开独立窗口失败[:：]\s*(.+)$/, (m) => `Failed to open window: ${m[1]}`]
 ]
 

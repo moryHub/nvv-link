@@ -190,7 +190,8 @@ class LanP2pEngine {
       autoAcceptMaxMB: 50,
       blockDangerousAutoAccept: true,
       autoSaveDir: '',
-      groupFilesIndexPath: ''
+      groupFilesIndexPath: '',
+      p2pFilesIndexPath: ''
     }
     const osName = os.userInfo().username || ''
     const safeDefaultName =
@@ -241,6 +242,7 @@ class LanP2pEngine {
       fs.mkdirSync(this.config.autoSaveDir, { recursive: true })
     }
     this._loadGroupFilesIndex()
+    this._loadP2pFilesIndex()
 
     await this._startHttpListener()
     await this._startUdpDiscovery()
@@ -433,7 +435,7 @@ class LanP2pEngine {
               !blockedByExt
 
             if (!shouldAutoAccept) {
-              req.destroy()
+              req.pause()
               this._rememberIncomingPeer(meta, remoteIp)
               const skipReason = !this.config.autoAcceptFiles
                 ? 'auto_accept_disabled'
@@ -454,8 +456,14 @@ class LanP2pEngine {
                   senderPort: Number(meta.senderPort) || 3001
                 }
               })
-              res.writeHead(202, { 'Content-Type': 'application/json' })
-              res.end(JSON.stringify({ ok: false, deferred: true, reason: skipReason }))
+              res.writeHead(202, { 'Content-Type': 'application/json', Connection: 'close' })
+              res.end(JSON.stringify({ ok: true, deferred: true, reason: skipReason }), () => {
+                setTimeout(() => {
+                  try {
+                    req.destroy()
+                  } catch {}
+                }, 150)
+              })
               return
             }
 
@@ -485,7 +493,7 @@ class LanP2pEngine {
               // Guard against spoofed Content-Length / meta.fileSize
               if (receivedBytes > maxAutoBytes) {
                 abortedForSize = true
-                req.destroy()
+                req.pause()
                 ws.destroy()
                 try {
                   if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath)
@@ -506,8 +514,20 @@ class LanP2pEngine {
                   }
                 })
                 if (!res.headersSent) {
-                  res.writeHead(413, { 'Content-Type': 'application/json' })
-                  res.end(JSON.stringify({ ok: false, deferred: true, reason: 'exceeds_max_size' }))
+                  res.writeHead(413, { 'Content-Type': 'application/json', Connection: 'close' })
+                  res.end(JSON.stringify({ ok: true, deferred: true, reason: 'exceeds_max_size' }), () => {
+                    setTimeout(() => {
+                      try {
+                        req.destroy()
+                      } catch {}
+                    }, 150)
+                  })
+                } else {
+                  setTimeout(() => {
+                    try {
+                      req.destroy()
+                    } catch {}
+                  }, 150)
                 }
               }
             })
@@ -551,28 +571,39 @@ class LanP2pEngine {
               return
             }
             const entry = this.sharedP2pFiles.get(fileId)
-            if (
-              !entry ||
-              !entry.filePath ||
-              !fs.existsSync(entry.filePath) ||
-              (entry.allowedIps && entry.allowedIps.size > 0 && !entry.allowedIps.has(remoteIp))
-            ) {
-              res.writeHead(404)
-              res.end(JSON.stringify({ error: 'File not found or unauthorized' }))
+            if (!entry) {
+              res.writeHead(404, { 'Content-Type': 'application/json' })
+              res.end(JSON.stringify({ error: 'File share expired or not found', code: 'SHARE_EXPIRED' }))
+              return
+            }
+            if (entry.allowedIps && entry.allowedIps.size > 0 && !entry.allowedIps.has(remoteIp)) {
+              res.writeHead(403, { 'Content-Type': 'application/json' })
+              res.end(JSON.stringify({ error: 'Unauthorized IP', code: 'UNAUTHORIZED' }))
+              return
+            }
+            if (!entry.filePath || !fs.existsSync(entry.filePath)) {
+              res.writeHead(410, { 'Content-Type': 'application/json' })
+              res.end(JSON.stringify({ error: 'Source file deleted or moved', code: 'SOURCE_FILE_MISSING' }))
               return
             }
             try {
               const stat = fs.statSync(entry.filePath)
               if (!stat.isFile()) {
-                res.writeHead(403)
-                res.end(JSON.stringify({ error: 'Not a regular file' }))
+                res.writeHead(403, { 'Content-Type': 'application/json' })
+                res.end(JSON.stringify({ error: 'Not a regular file', code: 'UNAUTHORIZED' }))
                 return
               }
               res.writeHead(200, {
                 'Content-Type': 'application/octet-stream',
                 'Content-Length': stat.size
               })
-              fs.createReadStream(entry.filePath).pipe(res)
+              const stream = fs.createReadStream(entry.filePath)
+              stream.on('error', () => {
+                try {
+                  res.destroy()
+                } catch {}
+              })
+              stream.pipe(res)
             } catch (err) {
               res.writeHead(500)
               res.end(JSON.stringify({ error: err.message }))
@@ -595,23 +626,34 @@ class LanP2pEngine {
               return
             }
             const entry = this.sharedGroupFiles.get(fileId)
-            if (!entry || !entry.filePath || !fs.existsSync(entry.filePath)) {
-              res.writeHead(404)
-              res.end(JSON.stringify({ error: 'Group file not found' }))
+            if (!entry) {
+              res.writeHead(404, { 'Content-Type': 'application/json' })
+              res.end(JSON.stringify({ error: 'Group file not found', code: 'SHARE_EXPIRED' }))
+              return
+            }
+            if (!entry.filePath || !fs.existsSync(entry.filePath)) {
+              res.writeHead(410, { 'Content-Type': 'application/json' })
+              res.end(JSON.stringify({ error: 'Source file deleted or moved', code: 'SOURCE_FILE_MISSING' }))
               return
             }
             try {
               const stat = fs.statSync(entry.filePath)
               if (!stat.isFile()) {
-                res.writeHead(403)
-                res.end(JSON.stringify({ error: 'Not a regular file' }))
+                res.writeHead(403, { 'Content-Type': 'application/json' })
+                res.end(JSON.stringify({ error: 'Not a regular file', code: 'UNAUTHORIZED' }))
                 return
               }
               res.writeHead(200, {
                 'Content-Type': 'application/octet-stream',
                 'Content-Length': stat.size
               })
-              fs.createReadStream(entry.filePath).pipe(res)
+              const stream = fs.createReadStream(entry.filePath)
+              stream.on('error', () => {
+                try {
+                  res.destroy()
+                } catch {}
+              })
+              stream.pipe(res)
             } catch (err) {
               res.writeHead(500)
               res.end(JSON.stringify({ error: err.message }))
@@ -1185,7 +1227,9 @@ class LanP2pEngine {
   }
 
   async sendFileToPeers(targetUserIds, filePath, msgMeta) {
-    if (!filePath || !fs.existsSync(filePath)) return { ok: false, deliveredCount: 0, error: 'File not found' }
+    if (!filePath || !fs.existsSync(filePath)) {
+      return { ok: false, deliveredCount: 0, error: '源文件不存在或已被删除', code: 'SOURCE_FILE_MISSING' }
+    }
     const results = []
     const fallbackIp = msgMeta?.sessionMeta?.peerIp || ''
     const localIps = new Set(getNetworkInterfacesList().map((n) => n.address))
@@ -1220,6 +1264,7 @@ class LanP2pEngine {
         allowedIps,
         createdAt: Date.now()
       })
+      this._saveP2pFilesIndex()
     } catch {
       return { ok: false, deliveredCount: 0, error: 'File stat failed' }
     }
@@ -1233,8 +1278,12 @@ class LanP2pEngine {
       results.push(this._streamFile(peer.ip, peer.port || 3001, filePath, enrichedMeta))
     }
     const settled = await Promise.allSettled(results)
-    const deliveredCount = settled.filter((r) => r.status === 'fulfilled' && r.value === true).length
-    return { ok: deliveredCount > 0, deliveredCount }
+    const delivered = settled
+      .filter((r) => r.status === 'fulfilled' && r.value && r.value.ok)
+      .map((r) => r.value)
+    const deliveredCount = delivered.length
+    const deferredReasons = [...new Set(delivered.filter((d) => d.deferred && d.reason).map((d) => d.reason))]
+    return { ok: deliveredCount > 0, deliveredCount, deferredReasons }
   }
 
   _streamFile(host, port, filePath, msgMeta) {
@@ -1246,6 +1295,30 @@ class LanP2pEngine {
         reject(err)
         return
       }
+      let settled = false
+      let responseReceived = false
+      let socketConnected = false
+      let rs = null
+      const stopStream = () => {
+        try {
+          if (rs) {
+            rs.unpipe(req)
+            rs.destroy()
+          }
+        } catch {}
+      }
+      const finish = (val) => {
+        if (settled) return
+        settled = true
+        stopStream()
+        resolve(val)
+      }
+      const fail = (err) => {
+        if (settled || responseReceived) return
+        settled = true
+        stopStream()
+        reject(err)
+      }
       const metaCopy = { ...msgMeta, content: '', filePath: '', savedLocalPath: '' }
       const metaHeader = Buffer.from(JSON.stringify(metaCopy), 'utf8').toString('base64')
       const req = http.request(
@@ -1254,6 +1327,7 @@ class LanP2pEngine {
           port: Number(port),
           path: '/p2p/file',
           method: 'POST',
+          agent: false,
           headers: {
             'Content-Type': 'application/octet-stream',
             'Content-Length': stat.size,
@@ -1261,15 +1335,64 @@ class LanP2pEngine {
           }
         },
         (res) => {
-          res.resume()
-          resolve(res.statusCode === 200 || res.statusCode === 202 || res.statusCode === 413)
+          const accepted = res.statusCode === 200 || res.statusCode === 202 || res.statusCode === 413
+          if (accepted) responseReceived = true
+          if (res.statusCode === 202 || res.statusCode === 413) {
+            stopStream()
+          }
+          let body = ''
+          res.on('data', (chunk) => {
+            if (body.length < 1024) body += chunk.toString('utf8')
+          })
+          res.on('end', () => {
+            if (!accepted) {
+              finish({ ok: false, deferred: false, reason: '' })
+              return
+            }
+            let parsed = {}
+            try {
+              if (body) parsed = JSON.parse(body)
+            } catch {}
+            const deferred = Boolean(parsed.deferred || res.statusCode === 202 || res.statusCode === 413)
+            const reason = parsed.reason || (res.statusCode === 413 ? 'exceeds_max_size' : '')
+            finish({ ok: true, deferred, reason })
+          })
         }
       )
-      req.on('error', reject)
-      const rs = fs.createReadStream(filePath)
+      req.on('socket', (sock) => {
+        if (!sock.connecting) {
+          socketConnected = true
+        } else {
+          sock.once('connect', () => {
+            socketConnected = true
+          })
+        }
+      })
+      req.on('error', async (err) => {
+        stopStream()
+        if (settled || responseReceived) return
+        // Older receivers (<=1.3.5) call req.destroy() before writing 202/413 when deferring auto-accept.
+        // Confirm peer is actually online via /p2p/ping before treating ECONNRESET/EPIPE as deferred delivery.
+        if (socketConnected && (err?.code === 'ECONNRESET' || err?.code === 'EPIPE' || err?.code === 'ECONNABORTED')) {
+          const alive = await this._probePing(host, port, 1500).catch(() => false)
+          if (alive) {
+            const reason = isDangerousFileExtension(msgMeta?.fileName)
+              ? 'dangerous_ext'
+              : stat.size > 50 * 1024 * 1024
+                ? 'exceeds_max_size'
+                : 'auto_accept_disabled'
+            finish({ ok: true, deferred: true, reason })
+            return
+          }
+        }
+        fail(err)
+      })
+      rs = fs.createReadStream(filePath)
       rs.on('error', (err) => {
-        req.destroy(err)
-        reject(err)
+        try {
+          req.destroy(err)
+        } catch {}
+        fail(err)
       })
       rs.pipe(req)
     })
@@ -1358,110 +1481,207 @@ class LanP2pEngine {
     return { ok: deleted }
   }
 
-  downloadGroupFile({ host, port = 3001, fileId, fileName, sessionName = '群文件' }) {
+  _loadP2pFilesIndex() {
+    if (!this.config.p2pFilesIndexPath) return
+    try {
+      if (fs.existsSync(this.config.p2pFilesIndexPath)) {
+        const list = JSON.parse(fs.readFileSync(this.config.p2pFilesIndexPath, 'utf8'))
+        const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000
+        if (Array.isArray(list)) {
+          for (const item of list) {
+            if (item?.fileId && item?.filePath && (!item.createdAt || item.createdAt >= cutoff)) {
+              this.sharedP2pFiles.set(item.fileId, {
+                ...item,
+                allowedIps: new Set(Array.isArray(item.allowedIps) ? item.allowedIps : [])
+              })
+            }
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  _saveP2pFilesIndex() {
+    if (!this.config.p2pFilesIndexPath) return
+    try {
+      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000
+      const entries = Array.from(this.sharedP2pFiles.values())
+        .filter((item) => !item.createdAt || item.createdAt >= cutoff)
+        .slice(-500)
+        .map((item) => ({
+          fileId: item.fileId,
+          filePath: item.filePath,
+          fileName: item.fileName,
+          fileSize: item.fileSize,
+          allowedIps: Array.from(item.allowedIps || []),
+          createdAt: item.createdAt || Date.now()
+        }))
+      fs.mkdirSync(path.dirname(this.config.p2pFilesIndexPath), { recursive: true })
+      fs.writeFileSync(this.config.p2pFilesIndexPath, JSON.stringify(entries), 'utf8')
+    } catch {
+      // ignore
+    }
+  }
+
+  _downloadHttpFile({ host, port, reqPath, targetPath, timeoutMs = 30000 }) {
     return new Promise((resolve) => {
-      if (!host || !fileId) {
-        resolve({ ok: false, error: '缺少上传方地址或文件 ID' })
-        return
-      }
-      if (!/^[a-zA-Z0-9_-]{4,128}$/.test(String(fileId))) {
-        resolve({ ok: false, error: '非法的群文件 ID' })
-        return
-      }
-      if (ipToInt(host) === null || host === '127.0.0.1' || !isIpInSubnets(host, this.config.whitelistSubnets)) {
-        resolve({ ok: false, error: '上传方 IP 不在允许的内网白名单网段内' })
-        return
-      }
-      const numPort = Number(port) || 3001
-      if (!Number.isInteger(numPort) || numPort < 1024 || numPort > 65535) {
-        resolve({ ok: false, error: '非法的服务端口' })
-        return
-      }
-      const baseSaveDir = this.config.autoSaveDir || path.join(os.tmpdir(), 'NVV-Link')
-      const safeSession = sanitizeFilename(sessionName || '群文件', '群文件')
-      const safeName = sanitizeFilename(fileName, `group-file-${Date.now()}.bin`)
-      let targetPath = ''
-      try {
-        targetPath = resolveSafeChildPath(baseSaveDir, `群文件_${safeSession}`, safeName)
-      } catch {
-        resolve({ ok: false, error: '非法的目标文件路径' })
-        return
-      }
       fs.mkdirSync(path.dirname(targetPath), { recursive: true })
+      let settled = false
+      let ws = null
+      const cleanupPartial = () => {
+        try {
+          if (ws) ws.destroy()
+        } catch {}
+        try {
+          if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath)
+        } catch {}
+      }
+      const done = (resObj) => {
+        if (settled) return
+        settled = true
+        resolve(resObj)
+      }
 
       const req = http.get(
         {
           hostname: host,
-          port: numPort,
-          path: `/p2p/group-file?id=${encodeURIComponent(fileId)}`,
-          timeout: 15000
+          port,
+          path: reqPath,
+          agent: false,
+          timeout: timeoutMs
         },
         (res) => {
           if (res.statusCode !== 200) {
-            res.resume()
-            resolve({ ok: false, error: `下载失败（HTTP ${res.statusCode}），请确认上传方在线` })
+            const chunks = []
+            res.on('data', (c) => {
+              if (chunks.reduce((s, b) => s + b.length, 0) < 2048) chunks.push(c)
+            })
+            res.on('end', () => {
+              let code = ''
+              try {
+                const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+                code = String(parsed?.code || '')
+              } catch {}
+              if (code === 'SOURCE_FILE_MISSING' || res.statusCode === 410) {
+                done({ ok: false, code: 'SOURCE_FILE_MISSING', error: '对方已删除或移动原文件，无法下载' })
+              } else if (code === 'SHARE_EXPIRED' || res.statusCode === 404) {
+                done({ ok: false, code: 'SHARE_EXPIRED', error: '该文件分享已失效或原文件已被清理，请联系对方重发' })
+              } else if (code === 'UNAUTHORIZED' || res.statusCode === 403) {
+                done({ ok: false, code: 'UNAUTHORIZED', error: '无权下载该文件（IP 不在对方允许列表或白名单内）' })
+              } else {
+                done({ ok: false, error: `下载失败（HTTP ${res.statusCode}）` })
+              }
+            })
             return
           }
-          const ws = fs.createWriteStream(targetPath)
+
+          const expectedBytes = Number(res.headers['content-length']) || 0
+          let receivedBytes = 0
+          let aborted = false
+          ws = fs.createWriteStream(targetPath)
+
+          res.on('data', (chunk) => {
+            receivedBytes += chunk.length
+          })
+          res.on('aborted', () => {
+            aborted = true
+            cleanupPartial()
+            done({ ok: false, error: '下载中断，对方可能已取消或离线，请重试' })
+          })
+          res.on('error', (err) => {
+            aborted = true
+            cleanupPartial()
+            done({ ok: false, error: `下载中断：${err.message}` })
+          })
+          ws.on('error', (err) => {
+            aborted = true
+            cleanupPartial()
+            done({ ok: false, error: err.message })
+          })
+          ws.on('finish', () => {
+            if (aborted || settled) return
+            if (!res.complete || (expectedBytes > 0 && receivedBytes < expectedBytes)) {
+              cleanupPartial()
+              done({ ok: false, error: '下载不完整，对方可能已取消或断开连接，请重试' })
+              return
+            }
+            done({ ok: true, localPath: targetPath })
+          })
           res.pipe(ws)
-          ws.on('finish', () => resolve({ ok: true, localPath: targetPath }))
-          ws.on('error', (err) => resolve({ ok: false, error: err.message }))
         }
       )
-      req.on('error', (err) => resolve({ ok: false, error: `无法连接上传方：${err.message}` }))
+      req.on('error', (err) => {
+        cleanupPartial()
+        if (['ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH'].includes(err?.code)) {
+          done({ ok: false, code: 'PEER_OFFLINE', error: '对方当前不在线或网络不可达，无法下载' })
+          return
+        }
+        done({ ok: false, error: `无法连接对方：${err.message}` })
+      })
       req.on('timeout', () => {
         req.destroy()
-        resolve({ ok: false, error: '下载超时' })
+        cleanupPartial()
+        done({ ok: false, error: '下载超时，请确认网络通畅后重试' })
       })
     })
   }
 
-  downloadDeferredFile({ senderIp, senderPort, p2pFileId, fileName, senderName, relativePath }) {
-    return new Promise((resolve) => {
-      const host = String(senderIp || '').trim()
-      const numPort = Number(senderPort) || 3001
-      if (!host || !p2pFileId || !/^[a-zA-Z0-9_-]{4,128}$/.test(String(p2pFileId))) {
-        resolve({ ok: false, error: '缺少文件下载参数或参数非法' })
-        return
-      }
-      if (!isIpInSubnets(host, this.config.whitelistSubnets)) {
-        resolve({ ok: false, error: '发送方 IP 不在白名单网段内，已拒绝下载' })
-        return
-      }
-      const baseSaveDir = this.config.autoSaveDir || path.join(os.tmpdir(), 'NVV-Link')
-      let targetPath = ''
-      try {
-        targetPath = resolvePeerSaveTarget(baseSaveDir, senderName, host, fileName, relativePath)
-      } catch {
-        resolve({ ok: false, error: '非法的目标文件路径' })
-        return
-      }
-      fs.mkdirSync(path.dirname(targetPath), { recursive: true })
+  downloadGroupFile({ host, port = 3001, fileId, fileName, sessionName = '群文件' }) {
+    if (!host || !fileId) {
+      return Promise.resolve({ ok: false, error: '缺少上传方地址或文件 ID' })
+    }
+    if (!/^[a-zA-Z0-9_-]{4,128}$/.test(String(fileId))) {
+      return Promise.resolve({ ok: false, error: '非法的群文件 ID' })
+    }
+    if (ipToInt(host) === null || host === '127.0.0.1' || !isIpInSubnets(host, this.config.whitelistSubnets)) {
+      return Promise.resolve({ ok: false, error: '上传方 IP 不在允许的内网白名单网段内' })
+    }
+    const numPort = Number(port) || 3001
+    if (!Number.isInteger(numPort) || numPort < 1024 || numPort > 65535) {
+      return Promise.resolve({ ok: false, error: '非法的服务端口' })
+    }
+    const baseSaveDir = this.config.autoSaveDir || path.join(os.tmpdir(), 'NVV-Link')
+    const safeSession = sanitizeFilename(sessionName || '群文件', '群文件')
+    const safeName = sanitizeFilename(fileName, `group-file-${Date.now()}.bin`)
+    let targetPath = ''
+    try {
+      targetPath = resolveSafeChildPath(baseSaveDir, `群文件_${safeSession}`, safeName)
+    } catch {
+      return Promise.resolve({ ok: false, error: '非法的目标文件路径' })
+    }
+    return this._downloadHttpFile({
+      host,
+      port: numPort,
+      reqPath: `/p2p/group-file?id=${encodeURIComponent(fileId)}`,
+      targetPath,
+      timeoutMs: 15000
+    })
+  }
 
-      const req = http.get(
-        {
-          hostname: host,
-          port: numPort,
-          path: `/p2p/p2p-file?id=${encodeURIComponent(p2pFileId)}`,
-          timeout: 30000
-        },
-        (res) => {
-          if (res.statusCode !== 200) {
-            res.resume()
-            resolve({ ok: false, error: `下载失败（HTTP ${res.statusCode}），请确认发送方在线` })
-            return
-          }
-          const ws = fs.createWriteStream(targetPath)
-          res.pipe(ws)
-          ws.on('finish', () => resolve({ ok: true, localPath: targetPath }))
-          ws.on('error', (err) => resolve({ ok: false, error: err.message }))
-        }
-      )
-      req.on('error', (err) => resolve({ ok: false, error: `无法连接发送方：${err.message}` }))
-      req.on('timeout', () => {
-        req.destroy()
-        resolve({ ok: false, error: '下载超时' })
-      })
+  downloadDeferredFile({ senderIp, senderPort, p2pFileId, fileName, senderName, relativePath }) {
+    const host = String(senderIp || '').trim()
+    const numPort = Number(senderPort) || 3001
+    if (!host || !p2pFileId || !/^[a-zA-Z0-9_-]{4,128}$/.test(String(p2pFileId))) {
+      return Promise.resolve({ ok: false, error: '缺少文件下载参数或参数非法' })
+    }
+    if (!isIpInSubnets(host, this.config.whitelistSubnets)) {
+      return Promise.resolve({ ok: false, error: '发送方 IP 不在白名单网段内，已拒绝下载' })
+    }
+    const baseSaveDir = this.config.autoSaveDir || path.join(os.tmpdir(), 'NVV-Link')
+    let targetPath = ''
+    try {
+      targetPath = resolvePeerSaveTarget(baseSaveDir, senderName, host, fileName, relativePath)
+    } catch {
+      return Promise.resolve({ ok: false, error: '非法的目标文件路径' })
+    }
+    return this._downloadHttpFile({
+      host,
+      port: numPort,
+      reqPath: `/p2p/p2p-file?id=${encodeURIComponent(p2pFileId)}`,
+      targetPath,
+      timeoutMs: 30000
     })
   }
 
