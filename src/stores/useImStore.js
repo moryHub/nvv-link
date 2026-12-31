@@ -7,7 +7,7 @@ import { isVersionOlderThan } from '../utils/version'
 import { applyThemeMode, getStoredThemeMode, normalizeThemeMode } from '../utils/theme'
 import { formatEmojiPreviewText } from '../utils/colorEmojis'
 import { formatBackupStamp } from '../utils/time'
-import { t, translateToast, translateSystemMessage, currentLocale } from '../utils/i18n'
+import { t, translateToast, translateSystemMessage, currentLocale, setLocale, normalizeLocale } from '../utils/i18n'
 
 const STORAGE_KEYS = {
   PROFILE: 'nvv_profile_v2',
@@ -1383,8 +1383,14 @@ async function resendMessage(sessionId, messageId) {
       m.status = 'sent'
       recordMsgPatch(sessionId, m.id, { pendingOffline: false, status: 'sent' }, false)
       persistAll({ metaDirty: false })
-      showToast('消息重发成功')
+      if (!notifyDeferredFileReasons(res)) {
+        showToast('消息重发成功')
+      }
       return true
+    }
+    if (res?.code === 'SOURCE_FILE_MISSING') {
+      showToast('本地原文件已移动或删除，无法重发')
+      return false
     }
   } catch {
     // ignore
@@ -1943,6 +1949,9 @@ function bindClientEvents() {
               state.themeMode = normalizeThemeMode(action.desktopFlags.themeMode)
               applyThemeMode(state.themeMode)
             }
+            if (action.desktopFlags.language !== undefined) {
+              setLocale(action.desktopFlags.language, { persist: true })
+            }
             if (action.desktopFlags.keepWindowOnScreenshot !== undefined) {
               state.keepWindowOnScreenshot = Boolean(action.desktopFlags.keepWindowOnScreenshot)
             }
@@ -2199,6 +2208,11 @@ async function initStore() {
         if (cfg?.themeMode !== undefined) {
           state.themeMode = normalizeThemeMode(cfg.themeMode)
           applyThemeMode(state.themeMode)
+        }
+        if (cfg?.language) {
+          setLocale(normalizeLocale(cfg.language), { persist: true })
+        } else if (currentLocale.value && currentLocale.value !== 'zh-CN' && window.electronAPI?.saveDesktopConfig) {
+          window.electronAPI.saveDesktopConfig({ language: currentLocale.value }).catch(() => {})
         }
         if (cfg?.keepWindowOnScreenshot !== undefined) {
           state.keepWindowOnScreenshot = Boolean(cfg.keepWindowOnScreenshot)
@@ -3037,6 +3051,25 @@ function updateGroupName(sessionId, newName) {
   showToast('群名称已更新')
 }
 
+function notifyDeferredFileReasons(res) {
+  if (!res?.ok || !Array.isArray(res?.deferredReasons) || res.deferredReasons.length === 0) {
+    return false
+  }
+  if (res.deferredReasons.includes('dangerous_ext')) {
+    showToast('文件已送达，对方已拦截自动接收，需对方手动下载')
+    return true
+  }
+  if (res.deferredReasons.includes('exceeds_max_size')) {
+    showToast('文件已送达，超出对方自动接收大小限制，需对方手动下载')
+    return true
+  }
+  if (res.deferredReasons.includes('auto_accept_disabled')) {
+    showToast('文件已送达，对方未开启自动接收，需对方手动下载')
+    return true
+  }
+  return false
+}
+
 async function sendMessage({
   targetSessionId = '',
   msgType = 'text',
@@ -3170,6 +3203,8 @@ async function sendMessage({
       recordMsgPatch(session.id, msg.id, { status: 'failed', pendingOffline: true }, false)
       persistAll({ metaDirty: false })
       showToast(t('发送失败（对方可能离线），可点击消息旁红色图标手动重发'))
+    } else {
+      notifyDeferredFileReasons(res)
     }
   } else if (state.mode === 'mock') {
     const peer =

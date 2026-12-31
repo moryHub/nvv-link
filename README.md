@@ -1,6 +1,8 @@
 <div align="center">
   <img src="./src/assets/app-icon.png" alt="内网Link Logo" width="108" height="108" />
 
+  <p><strong>简体中文</strong> &nbsp;|&nbsp; <a href="./README_EN.md">English</a></p>
+
   <h1>内网Link (nvv-link)</h1>
 
   <p><strong>轻量级、零配置、全平台与国产信创兼容的局域网高速直连即时通讯工具</strong></p>

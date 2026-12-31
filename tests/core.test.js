@@ -960,6 +960,8 @@ describe('Version changelogs & log export utilities', () => {
 
     const entries = getBuiltinChangelogEntries()
     expect(entries.map((e) => e.version)).toEqual([
+      '1.3.7',
+      '1.3.5',
       '1.3.0',
       '1.2.9',
       '1.2.8',

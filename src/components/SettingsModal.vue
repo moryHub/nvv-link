@@ -1876,6 +1876,9 @@ function onSelectLanguage(lang) {
   const normalized = normalizeLocale(lang)
   desktopCfg.language = normalized
   setLocale(normalized, { persist: true })
+  if (isElectron && window.electronAPI?.saveDesktopConfig) {
+    window.electronAPI.saveDesktopConfig({ language: normalized }).catch(() => {})
+  }
 }
 
 function onSelectThemeMode(mode) {
@@ -2274,6 +2277,7 @@ async function saveAll() {
           autoDeleteInactiveDays: desktopCfg.autoDeleteInactiveDays,
           navPanelItems: normalizeNavPanelList(desktopCfg.navPanelItems),
           themeMode: normalizeThemeMode(desktopCfg.themeMode),
+          language: normalizeLocale(desktopCfg.language),
           keepWindowOnScreenshot: Boolean(desktopCfg.keepWindowOnScreenshot)
         },
         server: {
